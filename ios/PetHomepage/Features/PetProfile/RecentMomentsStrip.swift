@@ -31,23 +31,24 @@ struct RecentMomentsStrip: View {
         if !moments.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("Recent moments")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.ink)
+                    NotebookSectionLabel("Recent moments")
                     Spacer(minLength: 0)
                     if let onTap {
                         Button("See all", action: onTap)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.primaryDeep)
+                            .font(.dm(12, .bold, relativeTo: .caption))
+                            .foregroundStyle(Notebook.accentInk)
                     }
                 }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
                         ForEach(moments) { moment in
-                            PhotoThumbnail(url: moment.url, side: side, cornerRadius: 14)
+                            PhotoThumbnail(url: moment.url, side: side,
+                                           cornerRadius: Notebook.smallRadius)
+                                .overlay(RoundedRectangle(cornerRadius: Notebook.smallRadius,
+                                                          style: .continuous)
+                                    .strokeBorder(Notebook.line, lineWidth: Notebook.lineWidth))
                         }
                     }
-                    .padding(.horizontal, 2)
                 }
             }
             .accessibilityIdentifier("recentMomentsStrip")

@@ -284,41 +284,6 @@ struct PrimaryButtonStyle: ButtonStyle {
     }
 }
 
-/// A screen wrapper: brand background + a bottom-pinned action bar that floats
-/// above the (iOS 26 floating) tab bar via safeAreaInset.
-struct BrandScreen<Content: View, Action: View>: View {
-    @ViewBuilder var content: Content
-    @ViewBuilder var action: Action
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 18) { content }
-                .padding(.bottom, 8)
-        }
-        .scrollIndicators(.hidden)
-        .background(Theme.bg)
-        .ignoresSafeArea(edges: .top)
-        .safeAreaInset(edge: .bottom) {
-            // No pinned action bar when there's no action (e.g. the dashboard Home).
-            if Action.self != EmptyView.self {
-                action
-                    .padding(.horizontal, 18)
-                    .padding(.top, 10)
-                    .padding(.bottom, 6)
-                    .background(.ultraThinMaterial)
-            }
-        }
-        .toolbar(.hidden, for: .navigationBar)
-    }
-}
-
-extension BrandScreen where Action == EmptyView {
-    /// A scrolling brand screen with no pinned bottom action bar.
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-        self.action = EmptyView()
-    }
-}
-
 /// A List styled as the brand: a gradient hero header (with an optional add
 /// button), brand background, and rows you style with `.brandRow()`. Stays a
 /// List, so swipe actions and NavigationLinks keep working.
