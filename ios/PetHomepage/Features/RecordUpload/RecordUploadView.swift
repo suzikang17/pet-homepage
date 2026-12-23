@@ -30,7 +30,7 @@ struct RecordUploadView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            List {
                 content
             }
             .navigationTitle("Scan a record")
@@ -38,7 +38,7 @@ struct RecordUploadView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
-            .brandSheet()
+            .notebookSheet()
             .fileImporter(isPresented: $showPDFImporter, allowedContentTypes: [.pdf]) { handlePDF($0) }
             .onChange(of: photoItem) { _, item in if let item { loadPhoto(item) } }
         }
@@ -49,20 +49,20 @@ struct RecordUploadView: View {
         switch model.state {
         case .idle:
             if let picked {
-                Section("Selected") {
+                NotebookSection("Selected") {
                     Label(picked.fileName, systemImage: icon(for: picked.mimeType))
-                        .foregroundStyle(Theme.ink)
+                        .foregroundStyle(Notebook.text)
                 }
                 actionRow("Extract details") {
                     Task { await model.extract(fileData: picked.data, fileName: picked.fileName, mimeType: picked.mimeType) }
                 }
-                Section { Button("Choose a different file") { self.picked = nil } }
+                NotebookSection { Button("Choose a different file") { self.picked = nil } }
             } else {
-                Section {
+                NotebookSection {
                     Text("Upload a vet bill, lab result, or vaccination record — the AI pulls out the details and files them for you.")
-                        .font(.footnote).foregroundStyle(Theme.inkSoft)
+                        .font(.dm(13, relativeTo: .footnote)).foregroundStyle(Notebook.muted)
                 }
-                Section("Choose a record") {
+                NotebookSection("Choose a record") {
                     PhotosPicker(selection: $photoItem, matching: .images) {
                         Label("Photo of a record", systemImage: "photo")
                     }
@@ -71,21 +71,21 @@ struct RecordUploadView: View {
                     }
                 }
                 if loadingFile {
-                    Section { HStack { ProgressView(); Text("Loading…").foregroundStyle(Theme.inkSoft) } }
+                    NotebookSection { HStack { ProgressView(); Text("Loading…").foregroundStyle(Notebook.muted) } }
                 }
             }
 
         case .extracting:
-            Section { HStack { ProgressView(); Text("Reading the record…").foregroundStyle(Theme.inkSoft) } }
+            NotebookSection { HStack { ProgressView(); Text("Reading the record…").foregroundStyle(Notebook.muted) } }
 
         case .parsed(let results):
-            Section("Found \(results.count) record\(results.count == 1 ? "" : "s")") {
+            NotebookSection("Found \(results.count) record\(results.count == 1 ? "" : "s")") {
                 ForEach(Array(results.enumerated()), id: \.offset) { _, r in
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(r.title).font(Theme.headline()).foregroundStyle(Theme.ink)
-                        Text(prettyType(r.eventType)).font(.caption.weight(.semibold)).foregroundStyle(Theme.primaryDeep)
+                        Text(r.title).font(.dm(16, .bold, relativeTo: .headline)).foregroundStyle(Notebook.text)
+                        Text(prettyType(r.eventType)).font(.dm(12, .bold, relativeTo: .caption)).foregroundStyle(Notebook.accentInk)
                         if let notes = r.notes {
-                            Text(notes).font(.caption).foregroundStyle(Theme.inkSoft)
+                            Text(notes).font(.dm(12, relativeTo: .caption)).foregroundStyle(Notebook.muted)
                         }
                     }
                 }
@@ -95,28 +95,28 @@ struct RecordUploadView: View {
             }
 
         case .saved(let outcomes):
-            Section {
+            NotebookSection {
                 Label("Saved \(outcomes.count) record\(outcomes.count == 1 ? "" : "s")", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(Theme.ok)
+                    .foregroundStyle(Notebook.ok)
                 Button("Done") { dismiss() }
             }
 
         case .failed(let message):
-            Section {
+            NotebookSection {
                 Label("Couldn’t extract", systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(Theme.danger)
-                Text(message).font(.caption).foregroundStyle(Theme.inkSoft)
+                    .foregroundStyle(Notebook.danger)
+                Text(message).font(.dm(12, relativeTo: .caption)).foregroundStyle(Notebook.muted)
                 Text("Check the endpoint + secret under Settings if this keeps failing.")
-                    .font(.caption).foregroundStyle(Theme.inkSoft)
+                    .font(.dm(12, relativeTo: .caption)).foregroundStyle(Notebook.muted)
                 Button("Try again") { model.state = .idle; picked = nil }
             }
         }
     }
 
     private func actionRow(_ title: String, action: @escaping () -> Void) -> some View {
-        Section {
+        NotebookSection {
             Button(action: action) { Text(title).frame(maxWidth: .infinity) }
-                .buttonStyle(PrimaryButtonStyle())
+                .buttonStyle(NotebookPillStyle(expands: true))
         }
         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
         .listRowBackground(Color.clear)

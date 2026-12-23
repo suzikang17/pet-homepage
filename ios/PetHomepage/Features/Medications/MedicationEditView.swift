@@ -18,19 +18,19 @@ struct MedicationEditView: View {
     }
 
     var body: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: "Medication",
             systemImage: "pills.fill",
             confirmDisabled: !model.isValid,
             onCancel: { dismiss() },
             onConfirm: { Task { try? await model.save(); dismiss() } }
         ) {
-            Section("Details") {
+            NotebookSection("Details") {
                 TextField("Drug name", text: $model.drugName)
                 TextField("Dosage", text: $model.dosage)
             }
             VetPickerSection(vets: model.availableVets, selected: $model.selectedVet)
-            Section("Frequency") {
+            NotebookSection("Frequency") {
                 Picker("Repeat by", selection: $model.frequencyUnit) {
                     Text("Days").tag(FrequencyUnit.day)
                     Text("Weeks").tag(FrequencyUnit.week)
@@ -45,27 +45,25 @@ struct MedicationEditView: View {
                         Spacer()
                         Text(model.frequencyLabel)
                             .fontWeight(.semibold)
-                            .foregroundStyle(Theme.primaryDeep)
+                            .foregroundStyle(Notebook.accentInk)
                     }
                 }
                 .listRowSeparator(.hidden)
                 .onChange(of: model.frequencyInterval) { _, _ in model.resetNextReminderFromFrequency() }
             }
-            Section {
+            NotebookSection("Reminder") {
                 DatePicker("Reminder time", selection: $model.scheduleTime, displayedComponents: .hourAndMinute)
                 DatePicker("Next reminder", selection: $model.nextReminder, displayedComponents: .date)
-            } header: {
-                Text("Reminder")
             } footer: {
                 Text("You’ll be reminded then, repeating \(model.frequencyLabel.lowercased()).")
             }
-            Section("Refill") {
+            NotebookSection("Refill") {
                 Toggle("Track refill", isOn: $model.hasRefillDue)
                 if model.hasRefillDue {
                     DatePicker("Refill due", selection: $model.refillDueAt, displayedComponents: .date)
                 }
             }
-            Section("End") {
+            NotebookSection("End") {
                 Toggle("Ended", isOn: $model.hasEnded)
                 if model.hasEnded {
                     DatePicker("Ended", selection: $model.endedAt, displayedComponents: .date)

@@ -20,6 +20,7 @@ struct PetHomepageApp: App {
     let walkSessions: WalkSessionStore
 
     init() {
+        NotebookAppearance.apply()
         let controller = PersistenceController(inMemory: UITestSupport.isUITest)
         if UITestSupport.isUITest {
             UITestSupport.seed(context: controller.container.viewContext)

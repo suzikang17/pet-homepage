@@ -22,7 +22,7 @@ struct IdeaListView: View {
 
     var body: some View {
         List {
-            Section {
+            NotebookSection {
                 HStack(spacing: 10) {
                     // Not `axis: .vertical` — a multiline field swallows Return as a newline
                     // instead of firing onSubmit, and submit-on-return is the whole point.
@@ -30,33 +30,31 @@ struct IdeaListView: View {
                         .focused($draftFocused)
                         .onSubmit(save)
                         .submitLabel(.done)
-                        .foregroundStyle(Theme.ink)
+                        .foregroundStyle(Notebook.text)
                         .accessibilityIdentifier("idea.field")
                     Button(action: save) {
-                        Image(systemName: "plus.circle.fill").font(.title2)
+                        Image(systemName: "plus.circle.fill").font(.dm(22, relativeTo: .title2))
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(draftIsBlank ? Theme.inkSoft : Theme.primaryDeep)
+                    .foregroundStyle(draftIsBlank ? Notebook.muted : Notebook.accentInk)
                     .disabled(draftIsBlank)
                     .accessibilityIdentifier("idea.add")
                 }
             }
 
-            Section {
+            NotebookSection(ideas.isEmpty ? "Nothing captured yet" : "\(ideas.count) captured") {
                 ForEach(ideas) { idea in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(idea.text)
-                            .font(Theme.body())
-                            .foregroundStyle(Theme.ink)
+                            .font(.dm(16))
+                            .foregroundStyle(Notebook.text)
                         Text(subtitle(for: idea))
-                            .font(.footnote)
-                            .foregroundStyle(Theme.inkSoft)
+                            .font(.dm(13, relativeTo: .footnote))
+                            .foregroundStyle(Notebook.muted)
                     }
                     .padding(.vertical, 2)
                 }
                 .onDelete(perform: delete)
-            } header: {
-                Text(ideas.isEmpty ? "Nothing captured yet" : "\(ideas.count) captured")
             }
         }
         .navigationTitle("Ideas")

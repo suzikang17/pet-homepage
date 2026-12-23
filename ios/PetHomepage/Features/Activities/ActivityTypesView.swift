@@ -15,17 +15,17 @@ struct ActivityTypesView: View {
             ForEach(ActivityCategory.allCases) { category in
                 let typesInCategory = model.types.filter { $0.category == category }
                 if !typesInCategory.isEmpty {
-                    Section(category.displayName) {
+                    NotebookSection(category.displayName) {
                         ForEach(typesInCategory) { type in
                             Button { editingType = type } label: {
                                 HStack {
                                     Label(type.name, systemImage: type.iconName)
-                                        .foregroundStyle(Theme.ink)
+                                        .foregroundStyle(Notebook.text)
                                     Spacer()
                                     Text(type.defaultIntervalDays > 0 ? "every \(type.defaultIntervalDays)d" : "no repeat")
-                                        .font(.caption).foregroundStyle(Theme.inkSoft)
+                                        .font(.dm(12, relativeTo: .caption)).foregroundStyle(Notebook.muted)
                                     Image(systemName: "chevron.right")
-                                        .font(.caption2).foregroundStyle(Theme.inkSoft)
+                                        .font(.dm(11, relativeTo: .caption2)).foregroundStyle(Notebook.muted)
                                 }
                             }
                             .buttonStyle(.plain)
@@ -40,7 +40,7 @@ struct ActivityTypesView: View {
             }
         }
         .navigationTitle("Activity types")
-        .brandSheet()
+        .notebookSheet()
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Done") { dismiss() }

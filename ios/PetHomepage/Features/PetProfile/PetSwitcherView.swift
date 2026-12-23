@@ -21,13 +21,13 @@ struct PetSwitcherView: View {
                     HStack(spacing: 14) {
                         avatarThumbnail(for: pet)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(pet.name).font(.body.weight(.semibold)).foregroundStyle(Theme.ink)
-                            Text(pet.species.capitalized).font(.caption).foregroundStyle(Theme.inkSoft)
+                            Text(pet.name).font(.dm(15, .medium)).foregroundStyle(Notebook.text)
+                            Text(pet.species.capitalized).font(.dm(12, relativeTo: .caption)).foregroundStyle(Notebook.muted)
                         }
                         Spacer()
                         if pet.id == activePetID {
                             Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(Theme.primaryDeep)
+                                .foregroundStyle(Notebook.accentInk)
                                 .accessibilityIdentifier("petSwitcherCheckmark")
                         }
                     }
@@ -40,7 +40,7 @@ struct PetSwitcherView: View {
             }
             .navigationTitle("Switch pet")
             .navigationBarTitleDisplayMode(.inline)
-            .brandSheet()
+            .notebookSheet()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -61,9 +61,9 @@ struct PetSwitcherView: View {
         } else {
             Image(systemName: "pawprint.fill")
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(Theme.primaryDeep)
+                .foregroundStyle(Notebook.accentInk)
                 .frame(width: 44, height: 44)
-                .background(Theme.primary.opacity(0.12), in: Circle())
+                .background(Notebook.accentSoft, in: Circle())
         }
     }
 }
@@ -80,7 +80,7 @@ struct AddPetSheet: View {
     private var trimmedName: String { name.trimmingCharacters(in: .whitespaces) }
 
     var body: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: "Add pet",
             systemImage: "pawprint.fill",
             confirmTitle: "Add",
@@ -92,7 +92,7 @@ struct AddPetSheet: View {
                 dismiss()
             }
         ) {
-            Section("Pet") {
+            NotebookSection("Pet") {
                 TextField("Name", text: $name)
                     .accessibilityIdentifier("addPetNameField")
                 TextField("Species", text: $species)

@@ -10,7 +10,7 @@ struct EpisodeStartView: View {
     }
 
     var body: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: "New episode",
             systemImage: "waveform.path.ecg",
             confirmTitle: "Start",
@@ -18,7 +18,7 @@ struct EpisodeStartView: View {
             onCancel: { dismiss() },
             onConfirm: { try? model.start(); dismiss() }
         ) {
-            Section("Episode") {
+            NotebookSection("Episode") {
                 Picker("Category", selection: $model.category) {
                     ForEach(SymptomCategory.allCases) { category in
                         Text(category.displayName).tag(category)

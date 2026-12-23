@@ -12,20 +12,20 @@ struct ActivityLogEditView: View {
     }
 
     var body: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: "Activity",
             systemImage: "shower",
             confirmDisabled: !model.isValid,
             onCancel: { dismiss() },
             onConfirm: { Task { try? await model.save(); dismiss() } }
         ) {
-            Section {
+            NotebookSection {
                 typePicker
                 Button { addingNewType = true } label: {
                     Label("New activity", systemImage: "plus.circle")
                 }
             }
-            Section {
+            NotebookSection {
                 DatePicker("Started", selection: $model.performedAt,
                            displayedComponents: [.date, .hourAndMinute])
                 Toggle("Add end time", isOn: $model.hasEndTime)
@@ -39,7 +39,7 @@ struct ActivityLogEditView: View {
                 }
                 TextField("Note", text: $model.note)
             }
-            Section {
+            NotebookSection {
                 Toggle("Remind me again", isOn: $model.hasCadence)
                 if model.hasCadence {
                     Stepper("Every \(model.intervalDays) days", value: $model.intervalDays, in: 1...365)
@@ -69,7 +69,7 @@ struct ActivityLogEditView: View {
             ForEach(ActivityCategory.allCases) { category in
                 let typesInCategory = model.availableTypes.filter { $0.category == category }
                 if !typesInCategory.isEmpty {
-                    Section(category.displayName) {
+                    NotebookSection(category.displayName) {
                         ForEach(typesInCategory) { type in
                             Label(type.name, systemImage: type.iconName)
                                 .tag(ActivityType?.some(type))
@@ -81,14 +81,14 @@ struct ActivityLogEditView: View {
     }
 
     private var newTypeSheet: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: "New activity",
             systemImage: "plus.circle",
             confirmDisabled: model.newTypeName.trimmingCharacters(in: .whitespaces).isEmpty,
             onCancel: { addingNewType = false },
             onConfirm: { try? model.createAndSelectNewType(); addingNewType = false }
         ) {
-            Section {
+            NotebookSection {
                 TextField("Name", text: $model.newTypeName)
                 Picker("Category", selection: $model.newTypeCategory) {
                     ForEach(ActivityCategory.allCases) { Text($0.displayName).tag($0) }

@@ -92,28 +92,27 @@ struct PairDeviceView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            List {
                 switch model.state {
                 case .paired:
-                    Section {
+                    NotebookSection {
                         Label("Paired! Your phone will now mirror to the dashboard.", systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(Theme.ok)
+                            .foregroundStyle(Notebook.ok)
                         Button("Done") { dismiss() }
                     }
 
                 default:
                     if scannerSupported {
-                        Section("Scan the QR on your dashboard") {
+                        NotebookSection("Scan the QR on your dashboard") {
                             QRScannerView { payload in
                                 Task { await model.claimScanned(payload) }
                             }
                             .frame(height: 240)
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .listRowInsets(EdgeInsets())
+                            .clipShape(RoundedRectangle(cornerRadius: Notebook.smallRadius, style: .continuous))
                         }
                     }
 
-                    Section(scannerSupported ? "Or enter the code" : "Enter the code from your dashboard") {
+                    NotebookSection(scannerSupported ? "Or enter the code" : "Enter the code from your dashboard") {
                         TextField("e.g. K7P2 9QX4", text: $model.manualCode)
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
@@ -123,19 +122,19 @@ struct PairDeviceView: View {
                         } label: {
                             Text("Pair").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(PrimaryButtonStyle())
+                        .buttonStyle(NotebookPillStyle(expands: true))
                         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                         .listRowBackground(Color.clear)
                         .disabled(model.manualCode.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
 
                     if model.state == .claiming {
-                        Section { HStack { ProgressView(); Text("Pairing…").foregroundStyle(Theme.inkSoft) } }
+                        NotebookSection { HStack { ProgressView(); Text("Pairing…").foregroundStyle(Notebook.muted) } }
                     }
                     if case .failed(let message) = model.state {
-                        Section {
+                        NotebookSection {
                             Label(message, systemImage: "exclamationmark.triangle.fill")
-                                .foregroundStyle(Theme.danger)
+                                .foregroundStyle(Notebook.danger)
                         }
                     }
                 }
@@ -143,7 +142,7 @@ struct PairDeviceView: View {
             .navigationTitle("Pair a device")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
-            .brandSheet()
+            .notebookSheet()
         }
     }
 }

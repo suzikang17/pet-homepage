@@ -12,32 +12,30 @@ struct WalkSetupCard: View {
         HStack(spacing: 12) {
             Image(systemName: "location.magnifyingglass")
                 .font(.system(size: 17, weight: .bold))
-                .foregroundStyle(Theme.primaryDeep)
+                .foregroundStyle(Notebook.accentInk)
                 .frame(width: 38, height: 38)
-                .background(Theme.primary.opacity(0.12),
-                            in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .background(Notebook.accentSoft,
+                            in: RoundedRectangle(cornerRadius: Notebook.smallRadius, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Walks can log themselves")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.ink)
+                    .font(.dm(14, .bold, relativeTo: .subheadline))
+                    .foregroundStyle(Notebook.text)
                 Text("Prompted when you head out, done when you're home.")
-                    .font(.caption)
-                    .foregroundStyle(Theme.inkSoft)
+                    .font(.dm(12, relativeTo: .caption))
+                    .foregroundStyle(Notebook.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             VStack(spacing: 6) {
                 Button("Set up") { onSetUp() }
-                    .font(.caption.weight(.bold))
-                    .buttonStyle(.borderedProminent)
-                    .tint(Theme.primaryDeep)
+                    .buttonStyle(NotebookPillStyle(compact: true))
                 Button("Not now") { onDismiss() }
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(Theme.inkSoft)
+                    .font(.dm(11, .bold, relativeTo: .caption2))
+                    .foregroundStyle(Notebook.muted)
             }
         }
         .padding(12)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .notebookOutline(RoundedRectangle(cornerRadius: Notebook.cardRadius), fill: Notebook.card)
         .accessibilityIdentifier("walkSetupCard")
     }
 }

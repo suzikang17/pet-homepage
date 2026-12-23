@@ -14,24 +14,24 @@ struct VetVisitEditView: View {
     }
 
     var body: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: "Vet visit",
             systemImage: "stethoscope",
             onCancel: { dismiss() },
             onConfirm: { Task { try? await model.save(); dismiss() } }
         ) {
-            Section("Visit") {
+            NotebookSection("Visit") {
                 DatePicker("Date", selection: $model.occurredAt, displayedComponents: .date)
                 TextField("Clinic", text: $model.clinicName)
                 TextField("Vet", text: $model.vetName)
                 TextField("Reason", text: $model.reason)
             }
             VetPickerSection(vets: model.availableVets, selected: $model.selectedVet)
-            Section("Outcome") {
+            NotebookSection("Outcome") {
                 TextField("Diagnosis", text: $model.diagnosis)
                 TextField("Treatment notes", text: $model.treatmentNotes)
             }
-            Section("Next visit") {
+            NotebookSection("Next visit") {
                 Toggle("Schedule next visit", isOn: $model.hasNextVisit)
                 if model.hasNextVisit {
                     DatePicker("Next visit", selection: $model.nextVisitDate, displayedComponents: .date)

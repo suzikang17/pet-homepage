@@ -13,21 +13,21 @@ struct VaccinationEditView: View {
     }
 
     var body: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: "Vaccine",
             systemImage: "syringe",
             confirmDisabled: !model.isValid,
             onCancel: { dismiss() },
             onConfirm: { Task { try? await model.save(); dismiss() } }
         ) {
-            Section("Details") {
+            NotebookSection("Details") {
                 TextField("Name", text: $model.vaccineName)
                 DatePicker("Administered", selection: $model.administeredAt, displayedComponents: .date)
                 TextField("Lot number", text: $model.lotNumber)
                 TextField("Administered by", text: $model.administeredBy)
             }
             VetPickerSection(vets: model.availableVets, selected: $model.selectedVet)
-            Section("Next due") {
+            NotebookSection("Next due") {
                 Toggle("Schedule next due", isOn: $model.hasNextDue)
                 if model.hasNextDue {
                     DatePicker("Due", selection: $model.nextDueAt, displayedComponents: .date)

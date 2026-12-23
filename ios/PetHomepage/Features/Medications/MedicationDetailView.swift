@@ -22,8 +22,8 @@ struct MedicationDetailView: View {
     private var med: Medication { model.medication }
 
     var body: some View {
-        Form {
-            Section("Details") {
+        List {
+            NotebookSection("Details") {
                 LabeledContent("Dosage", value: med.dosage.isEmpty ? "—" : med.dosage)
                 LabeledContent("Frequency", value: MedFrequency(parsing: med.frequency).label)
                 if let vet = med.veterinarian {
@@ -47,21 +47,21 @@ struct MedicationDetailView: View {
                 onReload: { photos = med.photoArray }
             )
 
-            Section("Doses (\(model.doseCount))") {
+            NotebookSection("Doses (\(model.doseCount))") {
                 Button {
                     showLog = true
                 } label: {
                     Label("Log a dose", systemImage: "checkmark.circle.fill").fontWeight(.semibold)
                 }
                 if model.doses.isEmpty {
-                    Text("No doses logged yet.").foregroundStyle(Theme.inkSoft)
+                    Text("No doses logged yet.").foregroundStyle(Notebook.muted)
                 } else {
                     ForEach(model.doses, id: \.id) { dose in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(dose.performedAt.formatted(date: .abbreviated, time: .shortened))
-                                .foregroundStyle(Theme.ink)
+                                .foregroundStyle(Notebook.text)
                             if let note = dose.note, !note.isEmpty {
-                                Text(note).font(.caption).foregroundStyle(Theme.inkSoft)
+                                Text(note).font(.dm(12, relativeTo: .caption)).foregroundStyle(Notebook.muted)
                             }
                         }
                         .swipeActions(edge: .trailing) {
@@ -75,7 +75,7 @@ struct MedicationDetailView: View {
                 }
             }
         }
-        .brandSheet()
+        .notebookSheet()
         .navigationTitle(med.drugName.isEmpty ? "Medication" : med.drugName)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { photos = med.photoArray }

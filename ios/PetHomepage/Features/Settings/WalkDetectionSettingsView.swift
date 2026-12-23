@@ -65,17 +65,17 @@ struct WalkDetectionSettingsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
-                BrandCard {
+                NotebookCard {
                     VStack(alignment: .leading, spacing: 14) {
-                        BrandCardTitle("Home location")
+                        NotebookSectionLabel("Home location")
                         if let coordinate = homeCoordinate {
                             Label(String(format: "Set · %.4f, %.4f",
                                          coordinate.latitude, coordinate.longitude),
                                   systemImage: "house.fill")
-                                .font(Theme.body()).foregroundStyle(Theme.ink)
+                                .font(.dm(16)).foregroundStyle(Notebook.text)
                         } else {
                             Text("Required for detection — walks are noticed when you leave home and logged when you return.")
-                                .font(.footnote).foregroundStyle(Theme.inkSoft)
+                                .font(.dm(13, relativeTo: .footnote)).foregroundStyle(Notebook.muted)
                         }
                         Button(homeCoordinate == nil ? "Set home location" : "Change home location") {
                             if permissions.status == .notDetermined {
@@ -83,13 +83,13 @@ struct WalkDetectionSettingsView: View {
                             }
                             showHomePicker = true
                         }
-                        .buttonStyle(PrimaryButtonStyle())
+                        .buttonStyle(NotebookPillStyle(expands: true))
                     }
                 }
 
-                BrandCard {
+                NotebookCard {
                     VStack(alignment: .leading, spacing: 14) {
-                        BrandCardTitle("Detected walks")
+                        NotebookSectionLabel("Detected walks")
                         // Optional: resolved automatically (walk-named type, or one created)
                         // when left alone — an unmade choice must never disarm detection.
                         Picker("Log as", selection: $defaultTypeID) {
@@ -99,7 +99,7 @@ struct WalkDetectionSettingsView: View {
                                     .tag(UUID?.some(type.id))
                             }
                         }
-                        .font(Theme.body()).tint(Theme.primaryDeep)
+                        .font(.dm(16)).tint(Notebook.accentInk)
                         .onChange(of: defaultTypeID) { _, new in
                             home.defaultActivityTypeID = new
                             NotificationCenter.default.post(name: .walkSettingsChanged, object: nil)
@@ -110,57 +110,57 @@ struct WalkDetectionSettingsView: View {
                                 Text(rule.displayName).tag(rule)
                             }
                         }
-                        .font(Theme.body()).tint(Theme.primaryDeep)
+                        .font(.dm(16)).tint(Notebook.accentInk)
                         .onChange(of: promptRule) { _, new in
                             home.promptRule = new
                             NotificationCenter.default.post(name: .walkSettingsChanged, object: nil)
                         }
                         Text("A detected walk near a scheduled walk slot checks that slot off with real start and end times.")
-                            .font(.footnote).foregroundStyle(Theme.inkSoft)
+                            .font(.dm(13, relativeTo: .footnote)).foregroundStyle(Notebook.muted)
 
                         Toggle("Auto-log without asking", isOn: $autoLog)
-                            .font(Theme.body().weight(.semibold)).tint(Theme.primary)
+                            .font(.dm(16, .medium)).tint(Notebook.accent)
                             .onChange(of: autoLog) { _, new in
                                 home.autoLog = new
                                 NotificationCenter.default.post(name: .walkSettingsChanged, object: nil)
                             }
                         Text("Log detected walks automatically with an undo notice, instead of asking first — scheduled and off-schedule walks alike. Turn off to be prompted before anything is logged.")
-                            .font(.footnote).foregroundStyle(Theme.inkSoft)
+                            .font(.dm(13, relativeTo: .footnote)).foregroundStyle(Notebook.muted)
                     }
                 }
 
-                BrandCard {
+                NotebookCard {
                     VStack(alignment: .leading, spacing: 14) {
-                        BrandCardTitle("Walk habits")
+                        NotebookSectionLabel("Walk habits")
                         if learnedTimes.isEmpty {
                             Text("After a few logged walks, detection learns your usual times — leaving home near one confirms the walk in about 90 seconds instead of 4 minutes.")
-                                .font(.footnote).foregroundStyle(Theme.inkSoft)
+                                .font(.dm(13, relativeTo: .footnote)).foregroundStyle(Notebook.muted)
                         } else {
                             Label(learnedSummary, systemImage: "clock.arrow.circlepath")
-                                .font(Theme.body()).foregroundStyle(Theme.ink)
+                                .font(.dm(16)).foregroundStyle(Notebook.text)
                             Text("Learned from your logged walks. Leaving home near these times confirms a walk fast.")
-                                .font(.footnote).foregroundStyle(Theme.inkSoft)
+                                .font(.dm(13, relativeTo: .footnote)).foregroundStyle(Notebook.muted)
                         }
                         ForEach(timeSuggestions) { suggestion in
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("You usually walk around \(timeString(suggestion.suggestedHour, suggestion.suggestedMinute)), but “\(suggestion.slot.name)” is scheduled for \(timeString(suggestion.slot.hour, suggestion.slot.minute)).")
-                                    .font(.footnote).foregroundStyle(Theme.inkSoft)
+                                    .font(.dm(13, relativeTo: .footnote)).foregroundStyle(Notebook.muted)
                                 Button("Set “\(suggestion.slot.name)” to \(timeString(suggestion.suggestedHour, suggestion.suggestedMinute))") {
                                     apply(suggestion)
                                 }
-                                .font(Theme.body().weight(.semibold))
-                                .foregroundStyle(Theme.primaryDeep)
+                                .font(.dm(16, .medium))
+                                .foregroundStyle(Notebook.accentInk)
                             }
                         }
                     }
                 }
 
                 if HKHealthStore.isHealthDataAvailable() {
-                    BrandCard {
+                    NotebookCard {
                         VStack(alignment: .leading, spacing: 14) {
-                            BrandCardTitle("Apple Watch")
+                            NotebookSectionLabel("Apple Watch")
                             Toggle("Import watch walks", isOn: $importWatchWalks)
-                                .font(Theme.body().weight(.semibold)).tint(Theme.primary)
+                                .font(.dm(16, .medium)).tint(Notebook.accent)
                                 .onChange(of: importWatchWalks) { _, new in
                                     if new {
                                         enableWatchImport()
@@ -171,29 +171,29 @@ struct WalkDetectionSettingsView: View {
                                     }
                                 }
                             Text("Outdoor Walk workouts recorded on your Apple Watch are logged as walks — even when your phone stays home. Only new workouts import, and anything already logged isn't duplicated. Needs permission to read workouts from Health.")
-                                .font(.footnote).foregroundStyle(Theme.inkSoft)
+                                .font(.dm(13, relativeTo: .footnote)).foregroundStyle(Notebook.muted)
                         }
                     }
                 }
 
-                BrandCard {
+                NotebookCard {
                     VStack(alignment: .leading, spacing: 14) {
-                        BrandCardTitle("Permissions")
+                        NotebookSectionLabel("Permissions")
                         permissionStatus
                         switch permissions.status {
                         case .notDetermined:
                             Button("Enable auto-detection") { permissions.requestWhenInUse() }
-                                .buttonStyle(PrimaryButtonStyle())
+                                .buttonStyle(NotebookPillStyle(expands: true))
                         case .authorizedWhenInUse:
                             Button("Allow ending walks in the background") {
                                 showAlwaysExplainer = true
                             }
-                            .buttonStyle(PrimaryButtonStyle())
+                            .buttonStyle(NotebookPillStyle(expands: true))
                             // iOS shows the Always upgrade prompt only once per install — if
                             // it was answered (or never appeared), the button can't bring it
                             // back and only Settings can. Say so instead of looking broken.
                             Text("Nothing happened? iOS only offers that choice once. Open Settings → Privacy → Location Services → Pet Homepage and pick **Always**.")
-                                .font(.footnote).foregroundStyle(Theme.inkSoft)
+                                .font(.dm(13, relativeTo: .footnote)).foregroundStyle(Notebook.muted)
                             settingsLink
                         case .denied, .restricted:
                             settingsLink
@@ -206,7 +206,7 @@ struct WalkDetectionSettingsView: View {
             .padding(.horizontal, 18)
             .padding(.bottom, 28)
         }
-        .background(Theme.bg)
+        .background(Notebook.surface)
         .navigationTitle("Walk detection")
         .onAppear {
             homeCoordinate = home.homeCoordinate
@@ -292,8 +292,8 @@ struct WalkDetectionSettingsView: View {
 
     private var settingsLink: some View {
         Link("Open Settings", destination: URL(string: UIApplication.openSettingsURLString)!)
-            .font(Theme.body().weight(.semibold))
-            .foregroundStyle(Theme.primaryDeep)
+            .font(.dm(16, .medium))
+            .foregroundStyle(Notebook.accentInk)
     }
 
     private var permissionStatus: some View {
@@ -306,6 +306,6 @@ struct WalkDetectionSettingsView: View {
         @unknown default: text = "Unknown"
         }
         return Label(text, systemImage: "location")
-            .font(.footnote).foregroundStyle(Theme.inkSoft)
+            .font(.dm(13, relativeTo: .footnote)).foregroundStyle(Notebook.muted)
     }
 }

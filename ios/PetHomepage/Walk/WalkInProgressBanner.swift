@@ -73,17 +73,17 @@ struct WalkInProgressBanner: View {
             HStack(spacing: 12) {
                 Image(systemName: "figure.walk.motion")
                     .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(Theme.onBrand)
+                    .foregroundStyle(Notebook.onAccent)
                     .frame(width: 38, height: 38)
-                    .background(Theme.primary, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    .background(Notebook.accent, in: RoundedRectangle(cornerRadius: Notebook.smallRadius, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
                     Text("\(model.activeTitle ?? "Walk") in progress")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.ink)
+                        .font(.dm(14, .bold, relativeTo: .subheadline))
+                        .foregroundStyle(Notebook.text)
                         .lineLimit(1)
                     Text(session.startedAt, style: .timer)
-                        .font(.caption.weight(.medium).monospacedDigit())
-                        .foregroundStyle(Theme.inkSoft)
+                        .font(.dm(12, .medium, relativeTo: .caption).monospacedDigit())
+                        .foregroundStyle(Notebook.muted)
                 }
                 Spacer(minLength: 8)
 
@@ -91,16 +91,16 @@ struct WalkInProgressBanner: View {
                     Button { showingCamera = true } label: {
                         Image(systemName: "camera.fill")
                             .font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(Theme.primaryDeep)
+                            .foregroundStyle(Notebook.accentInk)
                             .frame(width: 38, height: 38)
-                            .background(Theme.primary.opacity(0.12), in: Circle())
+                            .background(Notebook.accentSoft, in: Circle())
                             .overlay(alignment: .topTrailing) {
                                 if model.pendingPhotoCount > 0 {
                                     Text("\(model.pendingPhotoCount)")
                                         .font(.system(size: 10, weight: .bold))
-                                        .foregroundStyle(Theme.onBrand)
+                                        .foregroundStyle(Notebook.onAccent)
                                         .padding(.horizontal, 5).padding(.vertical, 1)
-                                        .background(Theme.primary, in: Capsule())
+                                        .background(Notebook.accent, in: Capsule())
                                 }
                             }
                     }
@@ -110,13 +110,11 @@ struct WalkInProgressBanner: View {
                 }
 
                 Button("End") { model.end() }
-                    .font(.subheadline.weight(.bold))
-                    .buttonStyle(.borderedProminent)
-                    .tint(Theme.primaryDeep)
+                    .buttonStyle(NotebookPillStyle(compact: true))
             }
             .padding(12)
-            .background(Theme.primary.opacity(0.08),
-                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .notebookOutline(RoundedRectangle(cornerRadius: Notebook.cardRadius),
+                             fill: Notebook.card, shadow: true)
             .contentShape(Rectangle())
             .onLongPressGesture { confirmCancel = true }
             .fullScreenCover(isPresented: $showingCamera) {

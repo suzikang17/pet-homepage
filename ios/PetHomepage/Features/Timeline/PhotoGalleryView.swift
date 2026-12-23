@@ -2,7 +2,7 @@
 import SwiftUI
 import UIKit
 
-/// The Timeline's Photos mode, grown up: a month-grouped gallery of rounded photo cards, and a
+/// The Timeline's Photos mode, grown up: a month-grouped gallery of outlined photos, and a
 /// tap-to-go full-screen pager with pinch/double-tap zoom and caption overlays. Read-only —
 /// captions and photos are still edited through each record's editor.
 struct PhotoGalleryView: View {
@@ -45,22 +45,18 @@ struct PhotoGalleryView: View {
         GeometryReader { geo in
             // Two big cells per phone width — the photos are the point of this view — and three
             // once there is room, matching what `.adaptive(minimum: 160)` used to decide.
-            let columnCount = max(2, Int((geo.size.width - 28) / 200))
+            let columnCount = max(2, Int((geo.size.width - Notebook.margin * 2) / 200))
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 22) {
                     ForEach(sections) { section in
                         VStack(alignment: .leading, spacing: 10) {
-                            Text(section.id.uppercased())
-                                .font(.system(.caption, design: .rounded).weight(.heavy))
-                                .tracking(1.4)
-                                .foregroundStyle(Theme.inkSoft)
-                                .padding(.leading, 6)
+                            NotebookSectionLabel(section.id)
                             masonry(section, columnCount: columnCount)
                         }
                     }
                 }
-                .padding(.horizontal, 14)
-                .padding(.bottom, 20)
+                .padding(.horizontal, Notebook.margin)
+                .padding(.vertical, Notebook.margin)
             }
             .scrollContentBackground(.hidden)
         }
@@ -128,7 +124,9 @@ struct PhotoGalleryView: View {
                             // matching if this rode on the wrapper.
                             .accessibilityIdentifier("timelinePhotoCell")
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: Notebook.smallRadius))
+                    .overlay(RoundedRectangle(cornerRadius: Notebook.smallRadius)
+                        .strokeBorder(Notebook.line, lineWidth: Notebook.lineWidth))
                     .overlay(alignment: .bottomLeading) {
                         if photo.caption?.isEmpty == false {
                             Image(systemName: "text.bubble.fill")
@@ -139,7 +137,6 @@ struct PhotoGalleryView: View {
                                 .padding(6)
                         }
                     }
-                    .shadow(color: Theme.shadow.opacity(0.08), radius: 6, y: 3)
             }
             .buttonStyle(.plain)
         }
@@ -202,7 +199,7 @@ private struct PhotoPagerView: View {
                 .accessibilityIdentifier("photoPagerClose")
                 Spacer()
                 Text("\(index + 1) of \(photos.count)")
-                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .font(.dm(14, .bold, relativeTo: .subheadline))
                     .foregroundStyle(.white.opacity(0.9))
             }
             .padding(.horizontal, 18)
@@ -221,12 +218,12 @@ private struct PhotoPagerView: View {
                 VStack(alignment: .leading, spacing: 5) {
                     if let caption = photo.caption, !caption.isEmpty {
                         Text(caption)
-                            .font(.system(.body, design: .rounded).weight(.semibold))
+                            .font(.dm(15, .medium))
                             .foregroundStyle(.white)
                             .multilineTextAlignment(.leading)
                     }
                     Text(sourceLine(for: photo))
-                        .font(.system(.caption, design: .rounded).weight(.semibold))
+                        .font(.dm(12, .bold, relativeTo: .caption))
                         .foregroundStyle(.white.opacity(0.75))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

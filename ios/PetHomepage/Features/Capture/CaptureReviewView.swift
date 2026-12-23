@@ -30,26 +30,24 @@ struct CaptureReviewView: View {
     }
 
     var body: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: "Capture",
             systemImage: "camera.fill",
             confirmDisabled: !model.isValid,
             onCancel: { dismiss() },
             onConfirm: { Task { try? await model.save(); onSaved(); dismiss() } }
         ) {
-            Section {
+            NotebookSection {
                 photoPreview
             }
-            .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
 
-            Section("What's this?") {
+            NotebookSection("What's this?") {
                 chips
             }
-            .listRowInsets(EdgeInsets())
 
             if case .marker(let type) = model.tag {
-                Section("Reading") {
+                NotebookSection("Reading") {
                     TextField("Value", text: $model.markerValue)
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("markerValueField")
@@ -62,7 +60,7 @@ struct CaptureReviewView: View {
                 }
             }
 
-            Section {
+            NotebookSection {
                 DatePicker("Date", selection: $model.performedAt, displayedComponents: .date)
                 TextField("Note", text: $model.note)
             }
@@ -79,8 +77,9 @@ struct CaptureReviewView: View {
                 .frame(height: 220)
                 .frame(maxWidth: .infinity)
                 .clipped()
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .padding(16)
+                .clipShape(RoundedRectangle(cornerRadius: Notebook.cardRadius))
+                .notebookOutline(RoundedRectangle(cornerRadius: Notebook.cardRadius), shadow: true)
+                .padding(.vertical, 8)
         }
     }
 
@@ -106,14 +105,13 @@ struct CaptureReviewView: View {
 
                 Divider().frame(height: 24)
                 Text("Records")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.inkSoft)
+                    .font(.dm(12, .bold, relativeTo: .caption))
+                    .foregroundStyle(Notebook.muted)
 
                 markerChip
                 handoffChip(title: "Vaccine", systemImage: "syringe", handoff: .vaccine)
                 handoffChip(title: "Vet visit", systemImage: "stethoscope", handoff: .vet)
             }
-            .padding(.horizontal, 16)
             .padding(.vertical, 6)
         }
         .accessibilityIdentifier("captureChipsStrip")
@@ -138,12 +136,7 @@ struct CaptureReviewView: View {
             } icon: {
                 Image(systemName: "chart.xyaxis.line")
             }
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 7)
-                .background(active ? Theme.accent : Theme.card, in: Capsule())
-                .foregroundStyle(active ? .white : Theme.ink)
-                .overlay(Capsule().stroke(Theme.ink.opacity(active ? 0 : 0.08)))
+                .notebookChip(active: active)
         }
         .accessibilityIdentifier("captureMarkerChip")
     }
@@ -157,12 +150,7 @@ struct CaptureReviewView: View {
             dismiss()
         } label: {
             Label(title, systemImage: systemImage)
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 7)
-                .background(Theme.card, in: Capsule())
-                .foregroundStyle(Theme.ink)
-                .overlay(Capsule().stroke(Theme.accent.opacity(0.4)))
+                .notebookChip(active: false)
         }
         .buttonStyle(.plain)
     }
@@ -177,12 +165,7 @@ struct CaptureReviewView: View {
             } icon: {
                 Image(systemName: systemImage)
             }
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 7)
-                .background(active ? Theme.primary : Theme.card, in: Capsule())
-                .foregroundStyle(active ? Theme.onBrand : Theme.ink)
-                .overlay(Capsule().stroke(Theme.ink.opacity(active ? 0 : 0.08)))
+                .notebookChip(active: active)
         }
         .buttonStyle(.plain)
     }

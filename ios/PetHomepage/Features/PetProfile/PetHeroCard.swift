@@ -42,7 +42,7 @@ struct PetHeroCard: View {
                 Button(action: onPetActions) {
                     Image(systemName: "camera.fill")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Theme.onBrand)
+                        .foregroundStyle(Notebook.onAccent)
                         .frame(width: 44, height: 44)
                         .notebookOutline(Circle(), fill: Notebook.accent)
                 }

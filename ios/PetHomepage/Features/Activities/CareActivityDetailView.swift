@@ -31,8 +31,8 @@ struct CareActivityDetailView: View {
                     .frame(maxWidth: .infinity)
                     .clipped()
             }
-            Form {
-                Section("Cadence") {
+            List {
+                NotebookSection("Cadence") {
                     if model.hasCadence {
                         LabeledContent("Repeats", value: "Every \(model.intervalDays) days")
                         LabeledContent("Remind at") {
@@ -53,7 +53,7 @@ struct CareActivityDetailView: View {
                     }
                 }
 
-                Section("History (\(model.logs.count))") {
+                NotebookSection("History (\(model.logs.count))") {
                     Button {
                         showLog = true
                     } label: {
@@ -61,14 +61,14 @@ struct CareActivityDetailView: View {
                             .fontWeight(.semibold)
                     }
                     if model.logs.isEmpty {
-                        Text("Nothing logged yet.").foregroundStyle(Theme.inkSoft)
+                        Text("Nothing logged yet.").foregroundStyle(Notebook.muted)
                     } else {
                         ForEach(model.logs, id: \.id) { log in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(log.performedAt.formatted(date: .abbreviated, time: .shortened))
-                                    .foregroundStyle(Theme.ink)
+                                    .foregroundStyle(Notebook.text)
                                 if let note = log.note, !note.isEmpty {
-                                    Text(note).font(.caption).foregroundStyle(Theme.inkSoft)
+                                    Text(note).font(.dm(12, relativeTo: .caption)).foregroundStyle(Notebook.muted)
                                 }
                             }
                             .swipeActions(edge: .trailing) {
@@ -83,6 +83,7 @@ struct CareActivityDetailView: View {
                 }
             }
         }
+        .notebookList()
         .navigationTitle(type.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

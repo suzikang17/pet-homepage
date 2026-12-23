@@ -3,7 +3,7 @@ import PhotosUI
 import SwiftUI
 import UIKit
 
-/// A "Photos" Form section for EDIT sheets where the record may not exist yet. Shows already-
+/// A "Photos" list section for EDIT sheets where the record may not exist yet. Shows already-
 /// attached photos plus newly-picked-but-unsaved photos, with delete. Picks are downscaled to
 /// Data and handed to `onPick`; the parent attaches them on save.
 struct PendingPhotoSection: View {
@@ -17,7 +17,7 @@ struct PendingPhotoSection: View {
     @State private var showingCamera = false
 
     var body: some View {
-        Section("Photos") {
+        NotebookSection("Photos") {
             PhotosPicker(selection: $pickerItems, maxSelectionCount: 10, matching: .images) {
                 Label("Add photos", systemImage: "photo.on.rectangle")
             }
@@ -54,7 +54,7 @@ struct PendingPhotoSection: View {
         if let data, let ui = UIImage(data: data) {
             Image(uiImage: ui).resizable().scaledToFill()
                 .frame(width: 120, height: 120)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Notebook.smallRadius, style: .continuous))
                 .accessibilityIdentifier("pendingPhotoThumb")
                 .overlay(alignment: .topTrailing) {
                     Button(action: onDelete) {
