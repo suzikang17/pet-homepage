@@ -52,30 +52,45 @@ struct PetProfileView: View {
 
     var body: some View {
         NavigationStack {
-            BrandScreen {
-                HeroHeader(
+            VStack(spacing: 0) {
+                NotebookPageHeader(
                     title: "Home",
-                    subtitle: model.name.isEmpty ? "Your pet" : model.name,
-                    systemImage: speciesIcon,
-                    backgroundImage: heroBackground,
-                    onTapAvatar: { showAvatarActions = true },
-                    onSettings: settings != nil ? { showSettings = true } : nil
-                )
-
-                RecentMomentsStrip(moments: recentMoments, onTap: onShowTimeline)
-                    .padding(.horizontal, 18)
-
-                if let catalogue, !catalogue.items.isEmpty {
-                    cadenceGrid(catalogue).padding(.horizontal, 18)
+                    subtitle: Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day())
+                ) {
+                    if settings != nil {
+                        Button { showSettings = true } label: {
+                            Image(systemName: "gearshape")
+                                .font(.system(size: 18, weight: .medium))
+                                .foregroundStyle(Notebook.text)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Settings")
+                    }
                 }
-                if let catalogue, !catalogue.upcoming.isEmpty {
-                    upcomingCard(catalogue.upcoming).padding(.horizontal, 18)
-                }
-                if !recent.isEmpty {
-                    recentCard.padding(.horizontal, 18)
-                }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 24) {
+                        PetHeroCard(
+                            name: model.name.isEmpty ? "Your pet" : model.name,
+                            speciesIcon: speciesIcon,
+                            photo: heroBackground,
+                            onPetActions: { showAvatarActions = true })
 
+                        RecentMomentsStrip(moments: recentMoments, onTap: onShowTimeline)
+
+                        if let catalogue, !catalogue.items.isEmpty { cadenceGrid(catalogue) }
+                        if let catalogue, !catalogue.upcoming.isEmpty {
+                            upcomingSection(catalogue.upcoming)
+                        }
+                        if !recent.isEmpty { recentSection }
+                    }
+                    .padding(Notebook.margin)
+                }
+                .scrollIndicators(.hidden)
             }
+            .background(Notebook.surface)
+            .toolbar(.hidden, for: .navigationBar)
             // A tile now opens rather than writes. The sheet holds the history, the confirmed
             // (and backdatable) log form, and per-entry delete; the full record for each source
             // is pushed from inside it, since dosage and prescriber have no activity equivalent.
@@ -224,13 +239,13 @@ struct PetProfileView: View {
     private func cadenceGrid(_ model: CadenceCatalogueViewModel) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Care routine").font(Theme.headline()).foregroundStyle(Theme.ink)
+                NotebookSectionLabel("Care routine")
                 Spacer(minLength: 8)
                 // Long-press is invisible without saying so, and it is now the shortcut past the
                 // sheet for the common "I just did this" case.
                 Text("Hold a tile to log instantly")
-                    .font(.caption2)
-                    .foregroundStyle(Theme.inkSoft)
+                    .font(.dm(11, relativeTo: .caption2))
+                    .foregroundStyle(Notebook.muted)
             }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10),
                                 GridItem(.flexible(), spacing: 10)], spacing: 10) {
@@ -258,17 +273,19 @@ struct PetProfileView: View {
     private func confirmationStrip(_ item: CadenceItem,
                                    model: CadenceCatalogueViewModel) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.ok)
-            Text("\(item.name) logged").font(.subheadline).foregroundStyle(Theme.ink)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(Notebook.ok)
+            Text("\(item.name) logged")
+                .font(.dm(14, .medium, relativeTo: .subheadline))
+                .foregroundStyle(Notebook.text)
             Spacer(minLength: 0)
             Button("Undo") { Task { await model.undoLastLog(); refresh() } }
-                .font(.subheadline.weight(.semibold))
             Button("View all") { sheetTarget = item }
-                .font(.subheadline.weight(.semibold))
         }
+        .font(.dm(14, .bold, relativeTo: .subheadline))
+        .tint(Notebook.accentInk)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .notebookOutline(RoundedRectangle(cornerRadius: Notebook.cardRadius), fill: Notebook.card)
         .transition(.move(edge: .bottom).combined(with: .opacity))
         .task(id: model.lastLogged?.entry.id) {
             // Auto-dismiss, but only this strip: a newer log replaces the id and restarts the
@@ -284,46 +301,38 @@ struct PetProfileView: View {
     /// opposite questions — what is coming versus what already happened — and the two were
     /// previously conflated into one card that showed future reminder dates under the heading
     /// "Recent activity".
-    private func upcomingCard(_ reminders: [UpcomingReminder]) -> some View {
-        BrandCard {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Upcoming reminders").font(Theme.headline()).foregroundStyle(Theme.ink)
-                ForEach(reminders.prefix(6)) { reminder in
-                    UpcomingReminderRow(reminder: reminder)
+    private func upcomingSection(_ reminders: [UpcomingReminder]) -> some View {
+        let shown = Array(reminders.prefix(6))
+        let now = Date()
+        return VStack(alignment: .leading, spacing: 0) {
+            NotebookSectionLabel("Upcoming reminders")
+            ForEach(shown) { reminder in
+                NotebookRow(title: reminder.name, systemImage: reminder.iconName,
+                            divider: reminder.id != shown.last?.id) {
+                    NotebookDueBadge(state: reminder.dueState(now: now))
                 }
+                .accessibilityElement(children: .combine)
             }
         }
     }
 
     // MARK: - Recent
 
-    private var recentCard: some View {
-        BrandCard {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Recent activity").font(Theme.headline()).foregroundStyle(Theme.ink)
-                ForEach(recent) { item in
-                    miniRow(item, trailing: item.date, tint: Theme.inkSoft)
+    private var recentSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            NotebookSectionLabel("Recent activity")
+            ForEach(recent) { item in
+                NotebookRow(title: item.title, systemImage: item.kind.systemImage,
+                            divider: item.id != recent.last?.id) {
+                    Text(item.date, format: .dateTime.month().day().hour().minute())
+                        .font(.dm(12, relativeTo: .caption).monospacedDigit())
+                        .foregroundStyle(Notebook.muted)
+                        .lineLimit(1)
                 }
+                .accessibilityElement(children: .combine)
             }
         }
     }
-
-    private func miniRow(_ item: TimelineItem, trailing: Date?, tint: Color) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: item.kind.systemImage)
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(tint)
-                .frame(width: 30, height: 30)
-                .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-            Text(item.title).font(.subheadline).foregroundStyle(Theme.ink).lineLimit(1)
-            Spacer(minLength: 6)
-            if let trailing {
-                Text(trailing, format: .dateTime.month().day().hour().minute())
-                    .font(.caption.weight(.semibold)).foregroundStyle(tint)
-            }
-        }
-    }
-
 
     // MARK: - Data + helpers
 

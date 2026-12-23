@@ -53,31 +53,32 @@ struct CadenceTile: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
                     if let url = item.dailyPhotoURL {
-                        PhotoThumbnail(url: url, side: 28, cornerRadius: 8)
+                        PhotoThumbnail(url: url, side: 28, cornerRadius: 4)
+                            .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .strokeBorder(Notebook.line, lineWidth: 1))
                     } else {
                         Image(systemName: item.iconName)
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(Theme.primaryDeep)
+                            .foregroundStyle(Notebook.accentInk)
+                            .frame(width: 28, height: 28)
+                            .background(Notebook.accentSoft,
+                                        in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                     }
                     Spacer(minLength: 0)
-                    Text(item.dueState(now: now).badgeText)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(item.dueState(now: now).badgeTint)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                    NotebookDueBadge(state: item.dueState(now: now))
                 }
                 Text(item.name)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.ink)
+                    .font(.dm(15, .bold, relativeTo: .subheadline))
+                    .foregroundStyle(Notebook.text)
                     .lineLimit(1)
                 Text(lastDoneText)
-                    .font(.caption2)
-                    .foregroundStyle(Theme.inkSoft)
+                    .font(.dm(12, relativeTo: .caption))
+                    .foregroundStyle(Notebook.muted)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(12)
+            .notebookOutline(RoundedRectangle(cornerRadius: Notebook.cardRadius))
         }
         .contentShape(Rectangle())
         .onTapGesture { onTap() }
