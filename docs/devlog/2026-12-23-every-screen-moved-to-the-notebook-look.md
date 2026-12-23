@@ -15,6 +15,7 @@ day: 54
 - Turned grouped forms into flat lists with hairlines. Sheet headers are ink text on the page instead of white on yellow.
 - Log icons are all yellow instead of one colour per record type.
 - Restyled the lock-screen walk timer in the app's yellow.
+- Shipped as TestFlight build 81 (version 1.1), built on GitHub's `macos-15-intel` runner after the `macos-15` queue dropped the job twice.
 - Deleted `Theme.swift`, `HeroHeader` and the `Brand*` components.
 
 ## Decisions
@@ -43,3 +44,4 @@ day: 54
 - 7ed24b0 fix(ios): flat disabled buttons and aligned list dividers
 - fd5a9cf fix(ios): let the capture photo and tag chips run edge to edge
 - 8bc46ca fix(ios): keep the capture photo and tag chips on the page margin
+- 3c8d3ba ci: build TestFlight on GitHub's Intel Macs
