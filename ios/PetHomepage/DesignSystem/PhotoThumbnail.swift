@@ -15,7 +15,7 @@ struct PhotoThumbnail: View {
 
     var body: some View {
         shape
-            .fill(Theme.primary.opacity(0.08))
+            .fill(Notebook.accentSoft)
             .frame(width: side, height: side)
             .overlay {
                 if let image {

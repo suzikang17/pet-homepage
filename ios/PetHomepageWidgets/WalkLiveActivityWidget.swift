@@ -13,14 +13,19 @@ struct PetHomepageWidgets: WidgetBundle {
 }
 
 struct WalkLiveActivityWidget: Widget {
+    // The app's `Notebook.accent` and `onAccent`; the design system isn't built into this target.
+    private static let yellow = Color(red: 1, green: 0.773, blue: 0.239)
+    private static let ink = Color(red: 0.239, green: 0.18, blue: 0.071)
+
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WalkActivityAttributes.self) { context in
             HStack(spacing: 12) {
                 Image(systemName: "figure.walk.motion")
                     .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Self.ink)
                     .frame(width: 40, height: 40)
-                    .background(.blue, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(Self.yellow, in: RoundedRectangle(cornerRadius: 8))
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Self.ink, lineWidth: 1.5))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(context.attributes.petName)’s walk")
                         .font(.subheadline.weight(.semibold))
@@ -40,7 +45,7 @@ struct WalkLiveActivityWidget: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     Image(systemName: "figure.walk.motion")
                         .font(.title2)
-                        .foregroundStyle(.blue)
+                        .foregroundStyle(Self.yellow)
                 }
                 DynamicIslandExpandedRegion(.center) {
                     Text("\(context.attributes.petName)’s walk")
@@ -53,14 +58,14 @@ struct WalkLiveActivityWidget: Widget {
                 }
             } compactLeading: {
                 Image(systemName: "figure.walk.motion")
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(Self.yellow)
             } compactTrailing: {
                 Text(context.state.startedAt, style: .timer)
                     .font(.caption2.monospacedDigit())
                     .frame(maxWidth: 44)
             } minimal: {
                 Image(systemName: "figure.walk.motion")
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(Self.yellow)
             }
         }
     }

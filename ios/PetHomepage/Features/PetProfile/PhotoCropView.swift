@@ -31,16 +31,16 @@ struct PhotoCropView: View {
                                 .onChange(of: geo.size.width) { _, new in displayWidth = new }
                         }
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(.white.opacity(0.6), lineWidth: 2))
+                    .clipShape(RoundedRectangle(cornerRadius: Notebook.cardRadius, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Notebook.cardRadius, style: .continuous).stroke(.white.opacity(0.6), lineWidth: 2))
                     .padding(.horizontal, 16)
                 Text("Drag to move · pinch to zoom")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.inkSoft)
+                    .font(.dm(13, relativeTo: .footnote))
+                    .foregroundStyle(Notebook.muted)
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Theme.bg)
+            .background(Notebook.surface)
             .navigationTitle("Frame photo")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -53,7 +53,7 @@ struct PhotoCropView: View {
                     .fontWeight(.semibold)
                 }
             }
-            .tint(Theme.primaryDeep)
+            .tint(Notebook.accentInk)
         }
     }
 

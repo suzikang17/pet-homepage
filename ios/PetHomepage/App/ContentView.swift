@@ -204,7 +204,8 @@ struct ContentView: View {
                 .tabItem { Label("Care Team", systemImage: "stethoscope") }
                 .tag(4)
         }
-        .tint(Theme.primaryDeep)
+        .font(.dm(16))
+        .tint(Notebook.accentInk)
         .background(ShakeDetector { showIdeas = true })
         .sheet(isPresented: $showIdeas, onDismiss: { ideasFromQuickAction = false }) {
             NavigationStack {

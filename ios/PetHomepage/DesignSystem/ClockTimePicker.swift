@@ -31,22 +31,21 @@ struct ClockTimePicker: View {
             // to the circle — otherwise hands/labels would drift when width ≠ height.
             ZStack {
                 Circle()
-                    .fill(Theme.card)
-                    .overlay(Circle().stroke(Theme.primary.opacity(0.12), lineWidth: 2))
+                    .fill(Notebook.surface)
+                    .overlay(Circle().strokeBorder(Notebook.line, lineWidth: Notebook.lineWidth))
                     .frame(width: radius * 2, height: radius * 2)
-                    .shadow(color: Theme.shadow.opacity(0.06), radius: 12, y: 4)
                     .position(center)
 
                 hourLabels(center: center, radius: radius * 0.82)
 
                 // Minute hand (long) then hour hand (short) on top.
-                hand(from: center, to: minuteKnob, width: 5, color: Theme.primary.opacity(0.55))
-                hand(from: center, to: hourKnob, width: 7, color: Theme.primary)
+                hand(from: center, to: minuteKnob, width: 5, color: Notebook.accent.opacity(0.55))
+                hand(from: center, to: hourKnob, width: 7, color: Notebook.accent)
 
-                knob(at: hourKnob, diameter: 34, fill: Theme.primary)
-                knob(at: minuteKnob, diameter: 28, fill: Theme.primary.opacity(0.55))
+                knob(at: hourKnob, diameter: 34, fill: Notebook.accent)
+                knob(at: minuteKnob, diameter: 28, fill: Notebook.accent.opacity(0.55))
 
-                Circle().fill(Theme.primary).frame(width: 12, height: 12).position(center)
+                Circle().fill(Notebook.accent).frame(width: 12, height: 12).position(center)
             }
             .frame(width: geo.size.width, height: geo.size.height)
             .contentShape(Rectangle())
@@ -132,8 +131,8 @@ struct ClockTimePicker: View {
         ForEach(1...12, id: \.self) { h in
             let p = point(center: center, radius: radius, angleDeg: Double(h % 12) * 30)
             Text("\(h)")
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundStyle(Theme.inkSoft)
+                .font(.dm(15, .medium))
+                .foregroundStyle(Notebook.muted)
                 .position(p)
         }
     }
@@ -150,7 +149,7 @@ struct ClockTimePicker: View {
         Circle()
             .fill(fill)
             .frame(width: diameter, height: diameter)
-            .overlay(Circle().stroke(.white.opacity(0.85), lineWidth: 2))
+            .overlay(Circle().stroke(Notebook.line, lineWidth: Notebook.lineWidth))
             .position(p)
     }
 }
@@ -196,12 +195,12 @@ struct ClockTimeSheet: View {
             ScrollView {
                 VStack(spacing: 22) {
                     Text(subtitle)
-                        .font(.footnote).foregroundStyle(Theme.inkSoft)
+                        .font(.dm(13, relativeTo: .footnote)).foregroundStyle(Notebook.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     Text(readout)
-                        .font(.system(size: 40, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Theme.ink)
+                        .font(.dm(40, .bold, relativeTo: .largeTitle))
+                        .foregroundStyle(Notebook.text)
                         .monospacedDigit()
                         .accessibilityIdentifier("clockReadout")
 
@@ -219,9 +218,8 @@ struct ClockTimeSheet: View {
                 .padding(.vertical, 20)
             }
         }
-        .background(Theme.bg)
-        .tint(Theme.primaryDeep)
-        .ignoresSafeArea(edges: .top)
+        .background(Notebook.surface)
+        .tint(Notebook.accentInk)
         .presentationDragIndicator(.hidden)
     }
 

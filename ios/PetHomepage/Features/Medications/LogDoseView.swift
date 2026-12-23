@@ -21,10 +21,9 @@ struct LogDoseView: View {
                 if model.isConfirmed { confirmation } else { logForm }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Theme.bg)
-            .tint(Theme.primaryDeep)
+            .background(Notebook.surface)
+            .tint(Notebook.accentInk)
             .toolbar(.hidden, for: .navigationBar)
-            .ignoresSafeArea(edges: .top)
         }
         .presentationDragIndicator(.hidden)
     }
@@ -32,35 +31,33 @@ struct LogDoseView: View {
     private var logForm: some View {
         VStack(spacing: 0) {
             SheetHeader(title: "Log a dose", systemImage: "checkmark.circle.fill", onCancel: { dismiss() })
-            Form {
-                Section("When") {
+            List {
+                NotebookSection("When") {
                     DatePicker("Given", selection: $model.givenAt)
                 }
-                Section("Note") {
+                NotebookSection("Note") {
                     TextField("e.g. with food, half dose", text: $model.note, axis: .vertical)
                 }
-                Section {
+                NotebookSection {
                     LabeledContent("Next reminder") {
                         Text(model.nextReminder(), format: .dateTime.month().day().hour().minute())
-                            .foregroundStyle(Theme.primaryDeep)
+                            .foregroundStyle(Notebook.accentInk)
                             .fontWeight(.semibold)
                     }
                 } footer: {
                     Text("Logging this dose moves the next reminder to follow the \(model.frequency.label.lowercased()) schedule.")
                 }
-                Section {
+                NotebookSection {
                     Button {
                         Task { await model.confirm() }
                     } label: {
-                        Text("Log dose").frame(maxWidth: .infinity).fontWeight(.semibold)
+                        Text("Log dose")
                     }
-                    .buttonStyle(.borderedProminent)
-                    .listRowInsets(EdgeInsets())
+                    .buttonStyle(NotebookPillStyle(expands: true))
                     .listRowBackground(Color.clear)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .headerProminence(.increased)
+            .notebookList()
         }
     }
 
@@ -69,38 +66,36 @@ struct LogDoseView: View {
             Spacer()
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 64))
-                .foregroundStyle(Theme.ok)
+                .foregroundStyle(Notebook.ok)
             Text("Dose logged")
-                .font(Theme.title(26))
-                .foregroundStyle(Theme.ink)
+                .font(.dm(26, .bold, relativeTo: .title))
+                .foregroundStyle(Notebook.text)
             Text(model.givenAt, format: .dateTime.weekday().month().day().hour().minute())
-                .font(.subheadline)
-                .foregroundStyle(Theme.inkSoft)
+                .font(.dm(14, relativeTo: .subheadline))
+                .foregroundStyle(Notebook.muted)
 
             if let next = model.confirmedNextReminder {
                 VStack(spacing: 5) {
-                    Text("NEXT REMINDER")
-                        .font(.caption2.weight(.heavy)).tracking(1.4)
-                        .foregroundStyle(Theme.inkSoft)
+                    NotebookSectionLabel("Next reminder")
                     Text(next, format: .dateTime.weekday().month().day().hour().minute())
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(Theme.primaryDeep)
+                        .font(.dm(20, .bold, relativeTo: .title3))
+                        .foregroundStyle(Notebook.accentInk)
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity)
-                .background(Theme.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .notebookOutline(RoundedRectangle(cornerRadius: Notebook.cardRadius), fill: Notebook.card)
                 .padding(.horizontal, 24)
                 .padding(.top, 6)
             }
 
             Text("\(model.doseCount) dose\(model.doseCount == 1 ? "" : "s") logged")
-                .font(.footnote)
-                .foregroundStyle(Theme.inkSoft)
+                .font(.dm(13, relativeTo: .footnote))
+                .foregroundStyle(Notebook.muted)
             Spacer()
             Button { dismiss() } label: {
-                Text("Done").frame(maxWidth: .infinity).fontWeight(.semibold)
+                Text("Done")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(NotebookPillStyle(expands: true))
             .padding(.horizontal, 24)
             .padding(.bottom, 20)
         }

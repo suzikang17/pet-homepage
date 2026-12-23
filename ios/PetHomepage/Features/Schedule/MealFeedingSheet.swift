@@ -21,36 +21,34 @@ struct MealFeedingSheet: View {
     }
 
     var body: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: "Add feeding",
             systemImage: "fork.knife",
             confirmDisabled: amount <= 0,
             onCancel: { dismiss() },
             onConfirm: { onLog(amount); dismiss() }
         ) {
-            Section {
+            NotebookSection("Amount") {
                 HStack {
                     Text(slot.task.name)
                     Spacer()
-                    Text(slot.amountLabel).foregroundStyle(Theme.inkSoft)
+                    Text(slot.amountLabel).foregroundStyle(Notebook.muted)
                 }
                 Stepper(value: $amount, in: slot.step...max(slot.step, slot.task.mealAllotment * 4),
                         step: slot.step) {
                     Text("\(slot.format(amount)) \(slot.task.mealUnit ?? "")")
-                        .font(.body.weight(.semibold))
+                        .font(.dm(15, .medium))
                 }
-            } header: {
-                Text("Amount")
             }
 
             if !slot.feedings.isEmpty {
-                Section("Today") {
+                NotebookSection("Today") {
                     ForEach(slot.feedings) { feeding in
                         HStack {
                             Text("\(slot.format(feeding.value)) \(feeding.unit ?? "")")
                             Spacer()
                             Text(feeding.performedAt, format: .dateTime.hour().minute())
-                                .foregroundStyle(Theme.inkSoft)
+                                .foregroundStyle(Notebook.muted)
                         }
                     }
                     .onDelete { indexSet in
@@ -91,16 +89,16 @@ struct MealRing: View {
     var body: some View {
         ZStack {
             Circle()
-                .stroke(Theme.inkSoft.opacity(0.2), lineWidth: 3)
+                .stroke(Notebook.muted.opacity(0.2), lineWidth: 3)
             Circle()
                 .trim(from: 0, to: max(0.001, min(1, progress)))
-                .stroke(complete ? Theme.ok : Theme.primaryDeep,
+                .stroke(complete ? Notebook.ok : Notebook.accentInk,
                         style: StrokeStyle(lineWidth: 3, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             if complete {
                 Image(systemName: "checkmark")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Theme.ok)
+                    .foregroundStyle(Notebook.ok)
             }
         }
         .frame(width: 26, height: 26)

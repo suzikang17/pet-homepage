@@ -11,15 +11,6 @@ extension DueState {
         case .noCadence: return "Not yet logged"
         }
     }
-
-    var badgeTint: Color {
-        switch self {
-        case .overdue: return Theme.danger
-        case .dueToday: return Theme.primaryDeep
-        case .dueIn: return Theme.inkSoft
-        case .noCadence: return Theme.inkSoft
-        }
-    }
 }
 
 /// One recurring thing. Interactive in EVERY state — a catalogue exists so you can record

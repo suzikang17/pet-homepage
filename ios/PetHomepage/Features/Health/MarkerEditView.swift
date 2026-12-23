@@ -10,14 +10,14 @@ struct MarkerEditView: View {
     }
 
     var body: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: "Health marker",
             systemImage: "chart.xyaxis.line",
             confirmDisabled: !model.isValid,
             onCancel: { dismiss() },
             onConfirm: { try? model.save(); dismiss() }
         ) {
-            Section("Reading") {
+            NotebookSection("Reading") {
                 Picker("Type", selection: $model.markerType) {
                     ForEach(MarkerType.allCases) { type in
                         Text(type.displayName).tag(type)

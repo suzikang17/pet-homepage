@@ -65,12 +65,7 @@ struct LogStreamView: View {
     private func chip(_ title: String, active: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 7)
-                .background(active ? Theme.primary : Theme.card, in: Capsule())
-                .foregroundStyle(active ? Theme.onBrand : Theme.ink)
-                .overlay(Capsule().stroke(Theme.ink.opacity(active ? 0 : 0.08)))
+                .notebookChip(active: active)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("timelineChip.\(title)")
@@ -79,10 +74,10 @@ struct LogStreamView: View {
     @ViewBuilder
     private var content: some View {
         if model.filtered.isEmpty {
-            ContentUnavailableView(
-                "Nothing here yet",
+            NotebookEmptyState(
+                title: "Nothing here yet",
                 systemImage: "calendar.badge.plus",
-                description: Text("Tap + to add a record, or scan one from Home.")
+                message: "Tap + to add a record, or scan one from Home."
             )
         } else {
             List {
@@ -99,7 +94,8 @@ struct LogStreamView: View {
                                 row(item)
                             }
                             .buttonStyle(.plain)
-                            .listRowBackground(Theme.bg)
+                            .listRowBackground(Notebook.surface)
+                            .listRowSeparatorTint(Notebook.hairline)
                             .swipeActions(edge: .trailing) {
                                 Button(role: .destructive) {
                                     Task { await model.delete(item, using: services) }
@@ -109,11 +105,7 @@ struct LogStreamView: View {
                             }
                         }
                     } header: {
-                        Text(group.title())
-                            .font(.system(.caption, design: .rounded).weight(.heavy))
-                            .tracking(1.2)
-                            .foregroundStyle(Theme.inkSoft)
-                            .textCase(.uppercase)
+                        NotebookSectionLabel(group.title()).notebookListHeader()
                     }
                 }
             }
@@ -125,21 +117,21 @@ struct LogStreamView: View {
     private func row(_ item: TimelineItem) -> some View {
         HStack(spacing: 12) {
             if let url = item.thumbnailURL {
-                PhotoThumbnail(url: url, side: 44, cornerRadius: 10)
+                PhotoThumbnail(url: url, side: 44, cornerRadius: Notebook.smallRadius)
             }
             Image(systemName: item.kind.systemImage)
                 .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(tint(item.kind))
+                .foregroundStyle(Notebook.accentInk)
                 .frame(width: 38, height: 38)
-                .background(tint(item.kind).opacity(0.13), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .background(Notebook.accentSoft, in: RoundedRectangle(cornerRadius: Notebook.smallRadius, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).font(.body.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(1)
+                Text(item.title).font(.dm(15, .medium)).foregroundStyle(Notebook.text).lineLimit(1)
                 HStack(spacing: 5) {
                     // The day lives in the section header — rows carry the time of day.
                     Text(item.date, format: .dateTime.hour().minute())
                     if let subtitle = item.subtitle { Text("· \(subtitle)").lineLimit(1) }
                 }
-                .font(.caption).foregroundStyle(Theme.inkSoft)
+                .font(.dm(12, relativeTo: .caption)).foregroundStyle(Notebook.muted)
             }
             Spacer(minLength: 6)
             // No "NEXT <date>" badge: this is a record of what HAPPENED. Upcoming due dates live
@@ -183,20 +175,6 @@ struct LogStreamView: View {
             // Routine completions reuse the diary editor for note/photo edits: updateDiary only
             // touches performedAt/note, never kindRaw, so the entry stays kind routine.
             DiaryEntryEditView(logStore: services.logStore, editing: entry)
-        }
-    }
-
-    private func tint(_ kind: TimelineKind) -> Color {
-        switch kind {
-        case .vaccine: .teal
-        case .vet: .indigo
-        case .medication: Theme.primaryDeep
-        case .dose: Theme.primaryDeep
-        case .marker: .pink
-        case .symptom: .orange
-        case .activity: .cyan
-        case .diary: .brown
-        case .routine: .mint
         }
     }
 }

@@ -19,7 +19,7 @@ struct RoutineTemplateView: View {
             ForEach(tasks) { task in
                 Button { editTarget = task } label: { row(task) }
                     .buttonStyle(.plain)
-                    .listRowBackground(Theme.card)
+                    .listRowBackground(Notebook.surface)
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) {
                             Task {
@@ -35,9 +35,7 @@ struct RoutineTemplateView: View {
                     }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Theme.bg)
-        .tint(Theme.primaryDeep)
+        .notebookList()
         .navigationTitle("Edit routine")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -66,17 +64,17 @@ struct RoutineTemplateView: View {
         HStack(spacing: 12) {
             Image(systemName: task.iconName)
                 .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Theme.primaryDeep)
+                .foregroundStyle(Notebook.accentInk)
                 .frame(width: 38, height: 38)
-                .background(Theme.primary.opacity(0.13),
-                            in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .background(Notebook.accentSoft,
+                            in: RoundedRectangle(cornerRadius: Notebook.smallRadius, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(task.name).font(.body.weight(.semibold)).foregroundStyle(Theme.ink)
+                Text(task.name).font(.dm(15, .medium)).foregroundStyle(Notebook.text)
                 Text("\(timeLabel(task)) · \(daysSummary(task.weekdayMask))")
-                    .font(.caption).foregroundStyle(Theme.inkSoft)
+                    .font(.dm(12, relativeTo: .caption)).foregroundStyle(Notebook.muted)
             }
             Spacer()
-            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.inkSoft)
+            Image(systemName: "chevron.right").font(.dm(12, relativeTo: .caption)).foregroundStyle(Notebook.muted)
         }
         .contentShape(Rectangle())
         .accessibilityIdentifier("routineTemplateRow.\(task.name)")

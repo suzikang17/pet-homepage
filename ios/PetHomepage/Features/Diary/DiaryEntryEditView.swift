@@ -10,17 +10,17 @@ struct DiaryEntryEditView: View {
     }
 
     var body: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: "Diary entry",
             systemImage: "book.fill",
             confirmDisabled: !model.isValid,
             onCancel: { dismiss() },
             onConfirm: { try? model.save(); dismiss() }
         ) {
-            Section("When") {
+            NotebookSection("When") {
                 DatePicker("Date", selection: $model.date, displayedComponents: .date)
             }
-            Section("Note") {
+            NotebookSection("Note") {
                 TextField("What happened today…", text: $model.note, axis: .vertical)
                     .lineLimit(3...8)
             }

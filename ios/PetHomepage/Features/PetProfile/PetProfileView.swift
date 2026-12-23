@@ -58,15 +58,9 @@ struct PetProfileView: View {
                     subtitle: Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day())
                 ) {
                     if settings != nil {
-                        Button { showSettings = true } label: {
-                            Image(systemName: "gearshape")
-                                .font(.system(size: 18, weight: .medium))
-                                .foregroundStyle(Notebook.text)
-                                .frame(width: 44, height: 44)
-                                .contentShape(Rectangle())
+                        NotebookHeaderButton(systemImage: "gearshape", label: "Settings") {
+                            showSettings = true
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Settings")
                     }
                 }
                 ScrollView {
@@ -112,7 +106,7 @@ struct PetProfileView: View {
                 PhotoCropView(image: picked.image) { model.setPhoto($0) }
             }
             // The avatar tap is one affordance with three intents. A confirmationDialog (rather
-            // than turning the tap into a Menu) keeps HeroHeader's `onTapAvatar: (() -> Void)?`
+            // than turning the tap into a Menu) keeps PetHeroCard's `onPetActions: () -> Void`
             // API untouched — it's the only call site, but this is still the smaller diff.
             .confirmationDialog("Pet", isPresented: $showAvatarActions, titleVisibility: .hidden) {
                 Button("Switch pet…") { showPetSwitcher = true }
@@ -303,15 +297,10 @@ struct PetProfileView: View {
     /// "Recent activity".
     private func upcomingSection(_ reminders: [UpcomingReminder]) -> some View {
         let shown = Array(reminders.prefix(6))
-        let now = Date()
         return VStack(alignment: .leading, spacing: 0) {
             NotebookSectionLabel("Upcoming reminders")
             ForEach(shown) { reminder in
-                NotebookRow(title: reminder.name, systemImage: reminder.iconName,
-                            divider: reminder.id != shown.last?.id) {
-                    NotebookDueBadge(state: reminder.dueState(now: now))
-                }
-                .accessibilityElement(children: .combine)
+                UpcomingReminderRow(reminder: reminder, divider: reminder.id != shown.last?.id)
             }
         }
     }

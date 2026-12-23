@@ -27,17 +27,13 @@ struct GalleryView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 12) {
-                HeroHeader(
-                    title: "Gallery",
-                    subtitle: subtitle,
-                    systemImage: "photo.on.rectangle",
-                    addMenu: addMenu
-                )
+            VStack(spacing: 0) {
+                NotebookPageHeader(title: "Gallery", subtitle: subtitle) {
+                    if let addMenu { NotebookAddMenu { addMenu } }
+                }
                 content
             }
-            .background(Theme.bg)
-            .ignoresSafeArea(edges: .top)
+            .background(Notebook.surface)
             .toolbar(.hidden, for: .navigationBar)
             .onAppear { model.load() }
         }
@@ -70,10 +66,10 @@ struct GalleryView: View {
     @ViewBuilder
     private var content: some View {
         if model.photos.isEmpty {
-            ContentUnavailableView(
-                "No photos yet",
+            NotebookEmptyState(
+                title: "No photos yet",
                 systemImage: "photo.on.rectangle",
-                description: Text("Photos from diary entries and records show up here.")
+                message: "Photos from diary entries and records show up here."
             )
         } else {
             PhotoGalleryView(photos: model.photos)

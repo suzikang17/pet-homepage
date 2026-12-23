@@ -15,8 +15,8 @@ struct EpisodeDetailView: View {
     }
 
     var body: some View {
-        Form {
-            Section("Episode") {
+        List {
+            NotebookSection("Episode") {
                 LabeledContent("Category", value: model.episode.category.displayName)
                 LabeledContent("Started", value: model.episode.performedAt.formatted(date: .abbreviated, time: .omitted))
                 LabeledContent("Status", value: model.isResolved ? "Resolved" : "Active")
@@ -27,26 +27,26 @@ struct EpisodeDetailView: View {
                     Button("Resolve episode") { try? model.resolve() }
                 }
             }
-            Section("Daily entries") {
+            NotebookSection("Daily entries") {
                 if model.entries.isEmpty {
                     Text("No entries yet").foregroundStyle(.secondary)
                 }
                 ForEach(model.entries, id: \.id) { entry in
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
-                            Text(entry.severity.displayName).font(.headline)
+                            Text(entry.severity.displayName).font(.dm(16, .bold, relativeTo: .headline))
                             Spacer()
                             Text(entry.date.formatted(date: .abbreviated, time: .omitted))
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.dm(12, relativeTo: .caption)).foregroundStyle(.secondary)
                         }
-                        if let note = entry.note { Text(note).font(.subheadline) }
+                        if let note = entry.note { Text(note).font(.dm(14, relativeTo: .subheadline)) }
                         if let cause = entry.suspectedCause {
-                            Text("Suspected: \(cause)").font(.caption).foregroundStyle(.secondary)
+                            Text("Suspected: \(cause)").font(.dm(12, relativeTo: .caption)).foregroundStyle(.secondary)
                         }
                     }
                 }
             }
-            Section("Add entry") {
+            NotebookSection("Add entry") {
                 DatePicker("Date", selection: $model.newDate, displayedComponents: .date)
                 Picker("Severity", selection: $model.newSeverity) {
                     ForEach(Severity.allCases) { severity in
@@ -59,6 +59,6 @@ struct EpisodeDetailView: View {
             }
         }
         .navigationTitle(model.episode.title ?? model.episode.category.displayName)
-        .brandSheet()
+        .notebookSheet()
     }
 }

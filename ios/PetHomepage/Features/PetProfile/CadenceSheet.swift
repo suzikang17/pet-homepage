@@ -30,16 +30,17 @@ struct CadenceSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section { header }
+            List {
+                NotebookSection { header }
                     .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 12, trailing: 4))
+                    .listRowInsets(EdgeInsets(top: 4, leading: Notebook.margin,
+                                              bottom: 12, trailing: Notebook.margin))
 
                 logSection
 
-                Section(model.historyTitle) {
+                NotebookSection(model.historyTitle) {
                     if model.isEmpty {
-                        Text("Nothing logged yet.").foregroundStyle(Theme.inkSoft)
+                        Text("Nothing logged yet.").foregroundStyle(Notebook.muted)
                     } else {
                         ForEach(model.entries, id: \.id) { entry in
                             entryRow(entry)
@@ -47,11 +48,11 @@ struct CadenceSheet: View {
                     }
                 }
 
-                Section {
+                NotebookSection {
                     NavigationLink("Open full record") { fullRecord }
                 }
             }
-            .brandSheet()
+            .notebookSheet()
             .navigationTitle(model.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -88,22 +89,20 @@ struct CadenceSheet: View {
     private var header: some View {
         HStack(spacing: 12) {
             if let url = model.item.dailyPhotoURL {
-                PhotoThumbnail(url: url, side: 46, cornerRadius: 12)
+                PhotoThumbnail(url: url, side: 46, cornerRadius: Notebook.smallRadius)
             } else {
                 Image(systemName: model.iconName)
                     .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(Theme.primaryDeep)
+                    .foregroundStyle(Notebook.accentInk)
                     .frame(width: 46, height: 46)
-                    .background(Theme.primary.opacity(0.12),
-                                in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(Notebook.accentSoft,
+                                in: RoundedRectangle(cornerRadius: Notebook.smallRadius, style: .continuous))
             }
             VStack(alignment: .leading, spacing: 3) {
                 if let subtitle = model.subtitle {
-                    Text(subtitle).font(.subheadline).foregroundStyle(Theme.inkSoft)
+                    Text(subtitle).font(.dm(14, relativeTo: .subheadline)).foregroundStyle(Notebook.muted)
                 }
-                Text(model.dueState.badgeText)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(model.dueState.badgeTint)
+                NotebookDueBadge(state: model.dueState)
             }
             Spacer(minLength: 0)
         }
@@ -114,27 +113,26 @@ struct CadenceSheet: View {
     @ViewBuilder
     private var logSection: some View {
         if model.isComposing {
-            Section {
+            NotebookSection {
                 DatePicker("When", selection: $model.draftDate)
                 TextField("Note (optional)", text: $model.draftNote, axis: .vertical)
                 Button {
                     Task { await model.commit() }
                 } label: {
-                    Text("Save").frame(maxWidth: .infinity).fontWeight(.semibold)
+                    Text("Save")
                 }
-                .buttonStyle(.borderedProminent)
-                .listRowInsets(EdgeInsets())
+                .buttonStyle(NotebookPillStyle(expands: true))
                 .listRowBackground(Color.clear)
                 Button("Cancel", role: .cancel) { model.cancelComposing() }
             } footer: {
                 if let notice = model.notice {
-                    Text(notice).foregroundStyle(Theme.danger)
+                    Text(notice).foregroundStyle(Notebook.danger)
                 } else if let next = model.nextReminder {
                     Text("Next reminder \(Self.stamp(next)).")
                 }
             }
         } else {
-            Section {
+            NotebookSection {
                 Button {
                     model.beginLogging()
                 } label: {
@@ -144,7 +142,7 @@ struct CadenceSheet: View {
                 .accessibilityIdentifier("cadenceSheet.log")
             } footer: {
                 if let notice = model.notice {
-                    Text(notice).foregroundStyle(Theme.danger)
+                    Text(notice).foregroundStyle(Notebook.danger)
                 }
             }
         }
@@ -156,9 +154,9 @@ struct CadenceSheet: View {
         VStack(alignment: .leading, spacing: 2) {
             // Date AND time, spelled out. The grid only ever showed "2 days ago", which is no
             // help at all when you are trying to work out whether a dose was double-logged.
-            Text(Self.stamp(entry.performedAt)).foregroundStyle(Theme.ink)
+            Text(Self.stamp(entry.performedAt)).foregroundStyle(Notebook.text)
             if let note = entry.note, !note.isEmpty {
-                Text(note).font(.caption).foregroundStyle(Theme.inkSoft)
+                Text(note).font(.dm(12, relativeTo: .caption)).foregroundStyle(Notebook.muted)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -181,7 +179,7 @@ struct CadenceSheet: View {
             Button { model.beginEditing(entry) } label: {
                 Label("Edit", systemImage: "clock")
             }
-            .tint(Theme.primaryDeep)
+            .tint(Notebook.swipeEdit)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: "Edit time") { model.beginEditing(entry) }

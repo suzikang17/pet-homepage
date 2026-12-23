@@ -13,15 +13,15 @@ struct WalkIntroView: View {
             Spacer(minLength: 24)
             Image(systemName: "figure.walk.motion")
                 .font(.system(size: 40, weight: .bold))
-                .foregroundStyle(Theme.onBrand)
+                .foregroundStyle(Notebook.onAccent)
                 .frame(width: 88, height: 88)
-                .background(Theme.primary, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .shadow(color: Theme.shadow.opacity(0.3), radius: 16, y: 6)
+                .notebookOutline(RoundedRectangle(cornerRadius: Notebook.cardRadius),
+                                 fill: Notebook.accent, shadow: true)
                 .padding(.bottom, 24)
 
             Text("Walks that log themselves")
-                .font(.title2.weight(.bold))
-                .foregroundStyle(Theme.ink)
+                .font(.dm(22, .bold, relativeTo: .title2))
+                .foregroundStyle(Notebook.text)
                 .multilineTextAlignment(.center)
                 .padding(.bottom, 20)
 
@@ -37,17 +37,16 @@ struct WalkIntroView: View {
             VStack(spacing: 10) {
                 Button(action: onSetUp) {
                     Text("Set up (2 min)")
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PrimaryButtonStyle())
+                .buttonStyle(NotebookPillStyle(expands: true))
                 Button("Maybe later", action: onLater)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.inkSoft)
+                    .font(.dm(14, .bold, relativeTo: .subheadline))
+                    .foregroundStyle(Notebook.muted)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 20)
         }
-        .background(Theme.bg)
+        .background(Notebook.surface)
         .interactiveDismissDisabled(false)
     }
 
@@ -55,12 +54,12 @@ struct WalkIntroView: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(Theme.primaryDeep)
+                .foregroundStyle(Notebook.accentInk)
                 .frame(width: 30, height: 30)
-                .background(Theme.primary.opacity(0.1), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .background(Notebook.accentSoft, in: RoundedRectangle(cornerRadius: Notebook.smallRadius, style: .continuous))
             Text(text)
-                .font(.subheadline)
-                .foregroundStyle(Theme.ink)
+                .font(.dm(14, relativeTo: .subheadline))
+                .foregroundStyle(Notebook.text)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

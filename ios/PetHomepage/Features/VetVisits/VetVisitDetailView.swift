@@ -14,8 +14,8 @@ struct VetVisitDetailView: View {
     }
 
     var body: some View {
-        Form {
-            Section("Visit") {
+        List {
+            NotebookSection("Visit") {
                 LabeledContent("Date", value: model.visit.performedAt.formatted(date: .abbreviated, time: .omitted))
                 if let clinic = model.visit.clinicName { LabeledContent("Clinic", value: clinic) }
                 if let careVet = model.visit.veterinarian { LabeledContent("Veterinarian", value: careVet.name) }
@@ -30,12 +30,12 @@ struct VetVisitDetailView: View {
                 onDelete: { try? logStore.deletePhoto($0); photos = visit.photoArray },
                 onReload: { photos = visit.photoArray }
             )
-            Section("Recommendations") {
+            NotebookSection("Recommendations") {
                 ForEach(model.recommendations, id: \.id) { rec in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(rec.text)
                         Text(rec.date.formatted(date: .abbreviated, time: .omitted))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.dm(12, relativeTo: .caption)).foregroundStyle(.secondary)
                     }
                 }
                 HStack {
@@ -46,7 +46,7 @@ struct VetVisitDetailView: View {
             }
         }
         .navigationTitle("Visit detail")
-        .brandSheet()
+        .notebookSheet()
         .onAppear { photos = visit.photoArray }
     }
 }

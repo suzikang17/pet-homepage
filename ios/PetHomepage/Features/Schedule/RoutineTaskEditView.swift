@@ -59,14 +59,14 @@ struct RoutineTaskEditView: View {
     }
 
     var body: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: isOneOff ? "One-off task" : (editing == nil ? "New routine task" : "Edit task"),
             systemImage: "checklist",
             confirmDisabled: name.trimmingCharacters(in: .whitespaces).isEmpty,
             onCancel: { dismiss() },
             onConfirm: { save() }
         ) {
-            Section("Task") {
+            NotebookSection("Task") {
                 TextField("Name (e.g. Morning walk)", text: $name)
                     .accessibilityIdentifier("routineTaskName")
                     .onChange(of: name) { _, newName in
@@ -90,7 +90,7 @@ struct RoutineTaskEditView: View {
                 .accessibilityIdentifier("routineIsMealToggle")
             }
             if isMeal {
-                Section("Meal") {
+                NotebookSection("Meal") {
                     Picker("Unit", selection: $mealUnit) {
                         ForEach(["cups", "grams", "oz", "scoops"], id: \.self) { Text($0).tag($0) }
                     }
@@ -99,21 +99,21 @@ struct RoutineTaskEditView: View {
                             Text("Daily allotment")
                             Spacer()
                             Text("\(formatAmount(mealAllotment)) \(mealUnit)")
-                                .foregroundStyle(Theme.inkSoft)
+                                .foregroundStyle(Notebook.muted)
                         }
                     }
                 }
             }
-            Section("Time") {
+            NotebookSection("Time") {
                 DatePicker("Reminder time", selection: $time, displayedComponents: .hourAndMinute)
             }
             if !isOneOff {
-                Section("Days") {
+                NotebookSection("Days") {
                     weekdayPicker
                     Button(weekdayMask == Weekdays.all ? "Every day ✓" : "Every day") {
                         weekdayMask = Weekdays.all
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.dm(14, .bold, relativeTo: .subheadline))
                 }
             }
         }
@@ -129,11 +129,10 @@ struct RoutineTaskEditView: View {
                     if toggled != 0 { weekdayMask = toggled }
                 } label: {
                     Text(Calendar.current.veryShortWeekdaySymbols[weekday - 1])
-                        .font(.caption.weight(.bold))
+                        .font(.dm(12, .bold, relativeTo: .caption))
                         .frame(width: 34, height: 34)
-                        .background(selected ? Theme.primary : Theme.inkSoft.opacity(0.12),
-                                    in: Circle())
-                        .foregroundStyle(selected ? Theme.onBrand : Theme.inkSoft)
+                        .notebookOutline(Circle(), fill: selected ? Notebook.accent : Notebook.surface)
+                        .foregroundStyle(selected ? Notebook.onAccent : Notebook.muted)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("routineWeekday.\(weekday)")

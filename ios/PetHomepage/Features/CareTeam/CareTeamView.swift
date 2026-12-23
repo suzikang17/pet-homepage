@@ -17,18 +17,16 @@ struct CareTeamView: View {
     var body: some View {
         NavigationStack {
             ZStack(alignment: .bottomTrailing) {
-                VStack(spacing: 12) {
-                    HeroHeader(
+                VStack(spacing: 0) {
+                    NotebookPageHeader(
                         title: "Care Team",
-                        subtitle: model.vets.isEmpty ? "Your vets" : "\(model.vets.count) vet\(model.vets.count == 1 ? "" : "s")",
-                        systemImage: "stethoscope"
+                        subtitle: model.vets.isEmpty ? "Your vets" : "\(model.vets.count) vet\(model.vets.count == 1 ? "" : "s")"
                     )
                     content
                 }
                 addButton
             }
-            .background(Theme.bg)
-            .ignoresSafeArea(edges: .top)
+            .background(Notebook.surface)
             .toolbar(.hidden, for: .navigationBar)
             .onAppear { model.load() }
             .sheet(isPresented: $addVet, onDismiss: { model.load() }) {
@@ -45,11 +43,12 @@ struct CareTeamView: View {
         Button { addVet = true } label: {
             Image(systemName: "plus")
                 .font(.system(size: 24, weight: .bold))
-                .foregroundStyle(Theme.onBrand)
+                .foregroundStyle(Notebook.onAccent)
                 .frame(width: 60, height: 60)
-                .background(Theme.primary, in: Circle())
-                .shadow(color: Theme.shadow.opacity(0.35), radius: 12, y: 5)
+                .notebookOutline(Circle(), fill: Notebook.accent, shadow: true)
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Add vet")
         .padding(.trailing, 22)
         .padding(.bottom, 24)
     }
@@ -57,17 +56,17 @@ struct CareTeamView: View {
     @ViewBuilder
     private var content: some View {
         if model.vets.isEmpty {
-            ContentUnavailableView(
-                "No vets yet",
+            NotebookEmptyState(
+                title: "No vets yet",
                 systemImage: "stethoscope",
-                description: Text("Tap + to add your vet, then attach them to visits, vaccines, and meds.")
+                message: "Tap + to add your vet, then attach them to visits, vaccines, and meds."
             )
         } else {
             List {
                 ForEach(model.vets) { vet in
                     Button { editTarget = vet } label: { row(vet) }
                         .buttonStyle(.plain)
-                        .listRowBackground(Theme.bg)
+                        .listRowBackground(Notebook.surface)
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) { model.delete(vet) } label: {
                                 Label("Delete", systemImage: "trash")
@@ -84,13 +83,13 @@ struct CareTeamView: View {
         HStack(spacing: 12) {
             Image(systemName: "stethoscope")
                 .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Theme.primaryDeep)
+                .foregroundStyle(Notebook.accentInk)
                 .frame(width: 38, height: 38)
-                .background(Theme.primary.opacity(0.13), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .background(Notebook.accentSoft, in: RoundedRectangle(cornerRadius: Notebook.smallRadius, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(vet.name).font(.body.weight(.semibold)).foregroundStyle(Theme.ink)
+                Text(vet.name).font(.dm(15, .medium)).foregroundStyle(Notebook.text)
                 if let clinic = vet.clinic, !clinic.isEmpty {
-                    Text(clinic).font(.caption).foregroundStyle(Theme.inkSoft)
+                    Text(clinic).font(.dm(12, relativeTo: .caption)).foregroundStyle(Notebook.muted)
                 }
             }
             Spacer()

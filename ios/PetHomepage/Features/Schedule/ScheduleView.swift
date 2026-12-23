@@ -101,16 +101,17 @@ struct ScheduleView: View {
         NavigationStack {
             ZStack(alignment: .bottom) {
                 VStack(spacing: 12) {
-                    HeroHeader(
+                    NotebookPageHeader(
                         title: "Schedule",
                         // The progress count describes the day's checklist, so it belongs to
                         // Today only — it says nothing about the log or what is upcoming.
-                        subtitle: tab == .today ? progressSubtitle : tab.rawValue,
-                        systemImage: "checklist",
-                        addMenu: addMenu,
-                        onSettings: { showTemplateEditor = true },
-                        settingsSymbol: "slider.horizontal.3"
-                    )
+                        subtitle: tab == .today ? progressSubtitle : tab.rawValue
+                    ) {
+                        NotebookHeaderButton(systemImage: "slider.horizontal.3", label: "Edit routine") {
+                            showTemplateEditor = true
+                        }
+                        NotebookAddMenu { addMenu }
+                    }
                     Picker("", selection: $tab) {
                         ForEach(ScheduleTab.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }
@@ -142,8 +143,7 @@ struct ScheduleView: View {
                     photoToast(for: completion)
                 }
             }
-            .background(Theme.bg)
-            .ignoresSafeArea(edges: .top)
+            .background(Notebook.surface)
             .toolbar(.hidden, for: .navigationBar)
             // Both paths matter: onChange catches a tap while the app is live, onAppear catches
             // the cold launch where the router was set before this view existed.
@@ -283,18 +283,15 @@ struct ScheduleView: View {
     /// record of any kind". Merging the tabs collided them, and one button whose meaning depends
     /// on the active subtab is the kind of thing you have to learn twice — so both live here, the
     /// routine task first because this is still the Schedule tab.
-    private var addMenu: AnyView? {
-        AnyView(
-            Group {
-                Button { showOneOffEditor = true } label: {
-                    Label("New one-off task", systemImage: "calendar.badge.plus")
-                }
-                if let services = timelineServices {
-                    Divider()
-                    RecordAddMenuItems(services: services, addKind: $addKind, showScan: $showScan)
-                }
-            }
-        )
+    @ViewBuilder
+    private var addMenu: some View {
+        Button { showOneOffEditor = true } label: {
+            Label("New one-off task", systemImage: "calendar.badge.plus")
+        }
+        if let services = timelineServices {
+            Divider()
+            RecordAddMenuItems(services: services, addKind: $addKind, showScan: $showScan)
+        }
     }
 
     private var progressSubtitle: String {
@@ -309,11 +306,11 @@ struct ScheduleView: View {
             dayChevron("chevron.left", id: "schedulePrevDay") { model.goToPreviousDay() }
             VStack(spacing: 1) {
                 Text(model.dayTitle)
-                    .font(Theme.headline())
-                    .foregroundStyle(Theme.ink)
+                    .font(.dm(16, .bold, relativeTo: .headline))
+                    .foregroundStyle(Notebook.text)
                 Text(model.day, format: .dateTime.month().day().year())
-                    .font(.caption)
-                    .foregroundStyle(Theme.inkSoft)
+                    .font(.dm(12, relativeTo: .caption))
+                    .foregroundStyle(Notebook.muted)
             }
             .frame(maxWidth: .infinity)
             .accessibilityIdentifier("scheduleDayTitle")
@@ -323,10 +320,7 @@ struct ScheduleView: View {
         .overlay(alignment: .trailing) {
             if !model.isToday {
                 Button("Today") { model.goToToday() }
-                    .font(.caption.weight(.bold))
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
-                    .tint(Theme.primaryDeep)
+                    .buttonStyle(NotebookPillStyle(primary: false, compact: true))
                     .padding(.trailing, 60)
                     .accessibilityIdentifier("scheduleTodayButton")
             }
@@ -337,11 +331,12 @@ struct ScheduleView: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Theme.primaryDeep)
+                .foregroundStyle(Notebook.accentInk)
                 .frame(width: 38, height: 38)
-                .background(Theme.card, in: Circle())
-                .shadow(color: Theme.shadow.opacity(0.06), radius: 6, y: 2)
+                .notebookOutline(Circle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(symbol == "chevron.left" ? "Previous day" : "Next day")
         .accessibilityIdentifier(id)
     }
 
@@ -368,14 +363,20 @@ struct ScheduleView: View {
     @ViewBuilder
     private var upcomingList: some View {
         if let reminders = catalogue?.upcoming, !reminders.isEmpty {
-            List(reminders) { UpcomingReminderRow(reminder: $0) }
+            List(reminders) {
+                UpcomingReminderRow(reminder: $0, divider: false)
+                    .listRowInsets(EdgeInsets(top: 0, leading: Notebook.margin,
+                                              bottom: 0, trailing: Notebook.margin))
+                    .listRowBackground(Notebook.surface)
+                    .listRowSeparatorTint(Notebook.hairline)
+            }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
         } else {
-            ContentUnavailableView(
-                "Nothing coming up",
+            NotebookEmptyState(
+                title: "Nothing coming up",
                 systemImage: "bell.slash",
-                description: Text("Vaccinations, vet visits, refills and anything on a cadence will show up here.")
+                message: "Vaccinations, vet visits, refills and anything on a cadence will show up here."
             )
         }
     }
@@ -383,16 +384,16 @@ struct ScheduleView: View {
     @ViewBuilder
     private var content: some View {
         if model.slots.isEmpty {
-            ContentUnavailableView(
-                "Nothing scheduled",
+            NotebookEmptyState(
+                title: "Nothing scheduled",
                 systemImage: "checklist",
-                description: Text("Tap the sliders to build this day's routine, or + for a one-off task.")
+                message: "Tap the sliders to build this day's routine, or + for a one-off task."
             )
         } else {
             List {
                 ForEach(model.slots) { slot in
                     slotRow(slot)
-                        .listRowBackground(Theme.bg)
+                        .listRowBackground(Notebook.surface)
                         .listRowSeparator(.hidden)
                         .swipeActions(edge: .trailing) {
                             if !slot.isCompleted {
@@ -402,7 +403,7 @@ struct ScheduleView: View {
                                     Label(slot.isSkipped ? "Unskip" : "Skip today",
                                           systemImage: slot.isSkipped ? "arrow.uturn.backward" : "moon.zzz")
                                 }
-                                .tint(slot.isSkipped ? Theme.primaryDeep : .orange)
+                                .tint(slot.isSkipped ? Notebook.swipeEdit : .orange)
                             }
                         }
                         .swipeActions(edge: .leading) { doneAtSwipe(slot) }
@@ -425,14 +426,14 @@ struct ScheduleView: View {
                 } label: {
                     Label("Edit time", systemImage: "clock")
                 }
-                .tint(Theme.primaryDeep)
+                .tint(Notebook.swipeEdit)
             } else if !slot.isSkipped, !model.isFuture {
                 Button {
                     clockTarget = .setDone(slot)
                 } label: {
                     Label("Done at…", systemImage: "clock.badge.checkmark")
                 }
-                .tint(Theme.ok)
+                .tint(Notebook.swipeDone)
             }
         }
     }
@@ -457,8 +458,8 @@ struct ScheduleView: View {
                         .font(.system(size: slot.isCompleted ? 20 : 26,
                                       weight: slot.isCompleted ? .medium : .semibold))
                         .foregroundStyle(slot.isCompleted
-                                         ? Theme.inkSoft.opacity(0.6)
-                                         : Theme.primaryDeep.opacity(0.45))
+                                         ? Notebook.muted.opacity(0.6)
+                                         : Notebook.text)
                         .frame(width: 26)
                 }
             }
@@ -468,15 +469,15 @@ struct ScheduleView: View {
 
             Image(systemName: slot.task.iconName)
                 .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(slot.isSkipped ? Theme.inkSoft : Theme.primaryDeep)
+                .foregroundStyle(slot.isSkipped ? Notebook.muted : Notebook.accentInk)
                 .frame(width: 38, height: 38)
-                .background((slot.isSkipped ? Theme.inkSoft : Theme.primary).opacity(0.13),
-                            in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .background(slot.isSkipped ? Notebook.hairline : Notebook.accentSoft,
+                            in: RoundedRectangle(cornerRadius: Notebook.smallRadius, style: .continuous))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(slot.task.name)
-                    .font(.body.weight(slot.isCompleted ? .regular : .semibold))
-                    .foregroundStyle(slot.isSkipped ? Theme.inkSoft : Theme.ink)
+                    .font(.dm(15, slot.isCompleted ? .regular : .medium))
+                    .foregroundStyle(slot.isSkipped ? Notebook.muted : Notebook.text)
                     .strikethrough(slot.isSkipped)
                 HStack(spacing: 5) {
                     if slot.isSkipped {
@@ -484,7 +485,7 @@ struct ScheduleView: View {
                     } else if slot.isMeal {
                         Text(scheduledTime(slot), format: .dateTime.hour().minute())
                         Text("· \(slot.amountLabel)")
-                            .foregroundStyle(slot.isCompleted ? Theme.ok : Theme.inkSoft)
+                            .foregroundStyle(slot.isCompleted ? Notebook.ok : Notebook.muted)
                     } else if let completion = slot.completion {
                         if completion.endedAt != nil {
                             Text("Done \(WalkFormatting.spanLabel(start: completion.performedAt, end: completion.endedAt))")
@@ -497,12 +498,12 @@ struct ScheduleView: View {
                             // Marks a "this day only" time change (long-press → reset).
                             Image(systemName: "clock.arrow.circlepath")
                                 .font(.system(size: 10, weight: .bold))
-                                .foregroundStyle(Theme.primaryDeep)
+                                .foregroundStyle(Notebook.accentInk)
                         }
                     }
                 }
-                .font(.caption)
-                .foregroundStyle(Theme.inkSoft)
+                .font(.dm(12, relativeTo: .caption))
+                .foregroundStyle(Notebook.muted)
             }
 
             Spacer(minLength: 6)
@@ -512,7 +513,7 @@ struct ScheduleView: View {
                    let ui = UIImage(data: data) {
                     Image(uiImage: ui).resizable().scaledToFill()
                         .frame(width: 44, height: 44)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: Notebook.smallRadius, style: .continuous))
                 } else {
                     Button {
                         photoTarget = completion
@@ -520,9 +521,9 @@ struct ScheduleView: View {
                     } label: {
                         Image(systemName: "camera")
                             .font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(Theme.primaryDeep)
+                            .foregroundStyle(Notebook.accentInk)
                             .frame(width: 38, height: 38)
-                            .background(Theme.primary.opacity(0.1), in: Circle())
+                            .background(Notebook.accentSoft, in: Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("scheduleAddPhoto.\(slot.task.name)")
@@ -616,27 +617,22 @@ struct ScheduleView: View {
     private func photoToast(for completion: LogEntry) -> some View {
         HStack(spacing: 12) {
             Text("Done! 🎉")
-                .font(Theme.headline())
-                .foregroundStyle(.white)
+                .font(.dm(16, .bold, relativeTo: .headline))
+                .foregroundStyle(Notebook.text)
             Spacer()
             Button {
                 photoTarget = completion
                 presentCapture()
             } label: {
                 Label("Add a photo", systemImage: "camera.fill")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(Theme.primaryDeep)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(.white, in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(NotebookPillStyle(compact: true))
             .accessibilityIdentifier("scheduleToastAddPhoto")
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 14)
-        .background(Theme.brandGradient, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .shadow(color: Theme.shadow.opacity(0.35), radius: 14, y: 6)
+        .notebookOutline(RoundedRectangle(cornerRadius: Notebook.cardRadius),
+                         fill: Notebook.card, shadow: true)
         .padding(.horizontal, 16)
         .padding(.bottom, 12)
         .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -692,7 +688,7 @@ private struct TimeAdjustSheet: View {
     }
 
     var body: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: title,
             systemImage: systemImage,
             onCancel: { dismiss() },
@@ -702,7 +698,7 @@ private struct TimeAdjustSheet: View {
                 dismiss()
             }
         ) {
-            Section(subtitle) {
+            NotebookSection(subtitle) {
                 DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
                     .datePickerStyle(.wheel)
                     .labelsHidden()

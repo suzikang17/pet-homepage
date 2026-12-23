@@ -11,25 +11,25 @@ struct VetEditView: View {
     }
 
     var body: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: "Veterinarian",
             systemImage: "stethoscope",
             confirmDisabled: !model.isValid,
             onCancel: { dismiss() },
             onConfirm: { try? model.save(); dismiss() }
         ) {
-            Section {
+            NotebookSection {
                 Button {
                     showContacts = true
                 } label: {
                     Label("Import from Contacts", systemImage: "person.crop.circle.badge.plus")
                 }
             }
-            Section("Vet") {
+            NotebookSection("Vet") {
                 TextField("Name", text: $model.name)
                 TextField("Clinic", text: $model.clinic)
             }
-            Section("Contact") {
+            NotebookSection("Contact") {
                 TextField("Phone", text: $model.phone)
                     .keyboardType(.phonePad)
                 TextField("Email", text: $model.email)
@@ -39,10 +39,10 @@ struct VetEditView: View {
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
             }
-            Section("Address") {
+            NotebookSection("Address") {
                 TextField("Address", text: $model.address, axis: .vertical)
             }
-            Section("Notes") {
+            NotebookSection("Notes") {
                 TextField("Notes", text: $model.notes, axis: .vertical)
             }
         }

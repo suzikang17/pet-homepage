@@ -3,7 +3,7 @@ import PhotosUI
 import SwiftUI
 import UIKit
 
-/// A reusable "Photos" Form section for record detail views: a multi-select picker that
+/// A reusable "Photos" list section for record detail views: a multi-select picker that
 /// downscales + persists each pick via `onAdd`, a horizontal strip of existing photos, and a
 /// delete affordance. The record already exists, so photos attach immediately.
 struct PhotoStripSection: View {
@@ -18,7 +18,7 @@ struct PhotoStripSection: View {
     @State private var showingCamera = false
 
     var body: some View {
-        Section("Photos") {
+        NotebookSection("Photos") {
             PhotosPicker(selection: $pickerItems, maxSelectionCount: 10, matching: .images) {
                 Label("Add photos", systemImage: "photo.on.rectangle")
             }
@@ -34,7 +34,7 @@ struct PhotoStripSection: View {
                             if let data = photo.imageData, let ui = UIImage(data: data) {
                                 Image(uiImage: ui).resizable().scaledToFill()
                                     .frame(width: 120, height: 120)
-                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .clipShape(RoundedRectangle(cornerRadius: Notebook.cardRadius, style: .continuous))
                                     .overlay(alignment: .topTrailing) {
                                         Button { onDelete(photo) } label: {
                                             Image(systemName: "xmark.circle.fill")

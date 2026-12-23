@@ -41,7 +41,7 @@ struct ActivityTypeEditView: View {
     private var trimmedName: String { name.trimmingCharacters(in: .whitespaces) }
 
     var body: some View {
-        BrandFormSheet(
+        NotebookFormSheet(
             title: "Edit activity",
             systemImage: iconName,
             confirmDisabled: trimmedName.isEmpty,
@@ -53,31 +53,31 @@ struct ActivityTypeEditView: View {
                 dismiss()
             }
         ) {
-            Section {
+            NotebookSection {
                 TextField("Name", text: $name)
                 Picker("Category", selection: $category) {
                     ForEach(ActivityCategory.allCases) { Text($0.displayName).tag($0) }
                 }
             }
-            Section("Icon") {
+            NotebookSection("Icon") {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 12) {
                         ForEach(Self.iconChoices, id: \.self) { symbol in
                             Image(systemName: symbol)
                                 .font(.system(size: 20))
                                 .frame(width: 44, height: 44)
-                                .background(symbol == iconName ? Theme.primary.opacity(0.15) : Color.clear,
-                                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .stroke(symbol == iconName ? Theme.primaryDeep : Theme.ink.opacity(0.1)))
-                                .foregroundStyle(symbol == iconName ? Theme.primaryDeep : Theme.ink)
+                                .background(symbol == iconName ? Notebook.accentSoft : Color.clear,
+                                            in: RoundedRectangle(cornerRadius: Notebook.smallRadius, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: Notebook.smallRadius, style: .continuous)
+                                    .stroke(symbol == iconName ? Notebook.accentInk : Notebook.hairline))
+                                .foregroundStyle(symbol == iconName ? Notebook.accentInk : Notebook.text)
                                 .onTapGesture { iconName = symbol }
                         }
                     }
                     .padding(.vertical, 4)
                 }
             }
-            Section {
+            NotebookSection {
                 Toggle("Repeat reminder", isOn: $hasCadence)
                 if hasCadence {
                     Stepper("Every \(intervalDays) days", value: $intervalDays, in: 1...365)
