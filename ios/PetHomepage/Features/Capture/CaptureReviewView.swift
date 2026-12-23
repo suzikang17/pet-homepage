@@ -37,16 +37,14 @@ struct CaptureReviewView: View {
             onCancel: { dismiss() },
             onConfirm: { Task { try? await model.save(); onSaved(); dismiss() } }
         ) {
-            NotebookSection {
+            NotebookSection(edgeToEdge: true) {
                 photoPreview
             }
-            .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
 
-            NotebookSection("What's this?") {
+            NotebookSection("What's this?", edgeToEdge: true) {
                 chips
             }
-            .listRowInsets(EdgeInsets())
 
             if case .marker(let type) = model.tag {
                 NotebookSection("Reading") {

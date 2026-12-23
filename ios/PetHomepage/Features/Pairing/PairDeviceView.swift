@@ -109,7 +109,6 @@ struct PairDeviceView: View {
                             }
                             .frame(height: 240)
                             .clipShape(RoundedRectangle(cornerRadius: Notebook.smallRadius, style: .continuous))
-                            .listRowInsets(EdgeInsets())
                         }
                     }
 
