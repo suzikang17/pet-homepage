@@ -352,24 +352,21 @@ struct NotebookEmptyState: View {
 /// A `List` section in the flat look: an uppercase label, rows on the page colour, hairlines.
 struct NotebookSection<Content: View, Footer: View>: View {
     private let title: String?
-    private let edgeToEdge: Bool
     private let content: Content
     private let footer: Footer
 
-    /// `edgeToEdge` rows get no insets, for content that brings its own margins, such as a
-    /// horizontal scroller. It has to be set here: `listRowInsets` on the section loses to
-    /// the insets this puts on its rows.
-    init(_ title: String? = nil, edgeToEdge: Bool = false, @ViewBuilder content: () -> Content,
+    /// Rows already sit on the page margin, so content shouldn't add its own. `listRowInsets` on
+    /// the section has no effect: the insets set on the rows here win.
+    init(_ title: String? = nil, @ViewBuilder content: () -> Content,
          @ViewBuilder footer: () -> Footer) {
         self.title = title
-        self.edgeToEdge = edgeToEdge
         self.content = content()
         self.footer = footer()
     }
 
     var body: some View {
         Section {
-            content.notebookRowEdges(inset: !edgeToEdge)
+            content.notebookRowEdges()
         } header: {
             if let title { NotebookSectionLabel(title).notebookListHeader() }
         } footer: {
@@ -385,9 +382,8 @@ struct NotebookSection<Content: View, Footer: View>: View {
 }
 
 extension NotebookSection where Footer == EmptyView {
-    init(_ title: String? = nil, edgeToEdge: Bool = false,
-         @ViewBuilder content: () -> Content) {
-        self.init(title, edgeToEdge: edgeToEdge, content: content, footer: { EmptyView() })
+    init(_ title: String? = nil, @ViewBuilder content: () -> Content) {
+        self.init(title, content: content, footer: { EmptyView() })
     }
 }
 
@@ -405,11 +401,10 @@ extension View {
 
     /// Lines rows and their hairlines up with the page margin. Without it a hairline starts at the
     /// row's first text, so rows with icons and rows without don't match.
-    func notebookRowEdges(inset: Bool = true) -> some View {
+    func notebookRowEdges() -> some View {
         self
-            .listRowInsets(inset ? EdgeInsets(top: 8, leading: Notebook.margin,
-                                              bottom: 8, trailing: Notebook.margin)
-                                 : EdgeInsets())
+            .listRowInsets(EdgeInsets(top: 8, leading: Notebook.margin,
+                                      bottom: 8, trailing: Notebook.margin))
             .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 

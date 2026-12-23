@@ -37,12 +37,12 @@ struct CaptureReviewView: View {
             onCancel: { dismiss() },
             onConfirm: { Task { try? await model.save(); onSaved(); dismiss() } }
         ) {
-            NotebookSection(edgeToEdge: true) {
+            NotebookSection {
                 photoPreview
             }
             .listRowBackground(Color.clear)
 
-            NotebookSection("What's this?", edgeToEdge: true) {
+            NotebookSection("What's this?") {
                 chips
             }
 
@@ -79,7 +79,7 @@ struct CaptureReviewView: View {
                 .clipped()
                 .clipShape(RoundedRectangle(cornerRadius: Notebook.cardRadius))
                 .notebookOutline(RoundedRectangle(cornerRadius: Notebook.cardRadius), shadow: true)
-                .padding(16)
+                .padding(.vertical, 8)
         }
     }
 
@@ -112,7 +112,6 @@ struct CaptureReviewView: View {
                 handoffChip(title: "Vaccine", systemImage: "syringe", handoff: .vaccine)
                 handoffChip(title: "Vet visit", systemImage: "stethoscope", handoff: .vet)
             }
-            .padding(.horizontal, 16)
             .padding(.vertical, 6)
         }
         .accessibilityIdentifier("captureChipsStrip")
