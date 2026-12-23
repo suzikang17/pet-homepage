@@ -72,7 +72,7 @@ Next.js (repo root `app/`, `components/`) + Convex (`convex/`):
 
 - **CloudKit rules everywhere**: every relationship optional with an inverse; enums persisted as `*Raw` strings with a safe fallback for unknown values (forward-compatible with newer app versions).
 - **Additive → migrate → narrow**: model refactors land as green steps (add new shape, move consumers kind-by-kind, delete the old) with the full test suite passing at each step; data migrations so far have been clean cutovers plus one idempotent launch backfill (`kindRaw`).
-- **Design system** (`DesignSystem/`): `Theme` (electric-violet brand), `HeroHeader`, `BrandFormSheet`, shared photo sections with camera + library, `BrandCard/BrandList`.
+- **Design system** (`DesignSystem/`): `NotebookStyle` holds the `Notebook` tokens, DM Sans and the shared components (page header, card, pill button, chip, flat list, empty state), in the look of the NoteBook app with a yellow accent; `NotebookFormSheet` wraps every edit sheet; shared photo sections with camera + library.
 - **Testing**: ~230 unit tests over in-memory Core Data; schedulers tested against a fake notification center. Known simulator quirk: the full suite exits 65 even when green (CloudKit launch crash + auto-retry) — judge runs by pass/fail counts.
 
 ## Where things are decided

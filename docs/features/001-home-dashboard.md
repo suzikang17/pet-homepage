@@ -19,4 +19,4 @@ Home opens on the active pet's card (today's photo and the pet's name), followed
 
 ## Design notes
 - Home is deliberately read-mostly: capture happens via the center camera tab and Timeline's "+" (a bottom capture bar was tried and removed as a third redundant entry point).
-- Home uses the NoteBook app's visual style (`DesignSystem/NotebookStyle.swift`); the other tabs still use `Theme`.
+- Home, like the rest of the app, uses the NoteBook app's visual style (`DesignSystem/NotebookStyle.swift`).

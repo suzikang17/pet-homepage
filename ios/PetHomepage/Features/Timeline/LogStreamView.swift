@@ -94,6 +94,7 @@ struct LogStreamView: View {
                                 row(item)
                             }
                             .buttonStyle(.plain)
+                            .notebookRowEdges()
                             .listRowBackground(Notebook.surface)
                             .listRowSeparatorTint(Notebook.hairline)
                             .swipeActions(edge: .trailing) {

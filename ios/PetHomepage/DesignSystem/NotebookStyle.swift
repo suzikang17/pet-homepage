@@ -298,18 +298,21 @@ struct NotebookPillStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed
+        // Disabled is flat: a hard shadow would show through a faded fill.
+        let raised = primary && isEnabled
         configuration.label
             .font(.dm(compact ? 13 : 16, .bold, relativeTo: compact ? .footnote : .body))
-            .foregroundStyle(primary ? Notebook.onAccent : Notebook.text)
+            .foregroundStyle(!isEnabled ? Notebook.muted : primary ? Notebook.onAccent : Notebook.text)
             .lineLimit(1)
             .padding(.horizontal, compact ? 14 : 18)
             .padding(.vertical, compact ? 7 : 13)
             .frame(maxWidth: expands ? .infinity : nil)
-            .background(Capsule().fill(primary ? Notebook.accent : Notebook.surface))
-            .overlay(Capsule().strokeBorder(Notebook.line, lineWidth: Notebook.lineWidth))
+            .background(Capsule().fill(raised ? Notebook.accent : Notebook.surface))
+            .overlay(Capsule().strokeBorder(isEnabled ? Notebook.line : Notebook.hairline,
+                                            lineWidth: Notebook.lineWidth))
             .offset(x: primary && pressed ? 2 : 0, y: primary && pressed ? 2 : 0)
-            .background(Capsule().fill(primary ? Notebook.shadow : .clear).offset(x: 2, y: 2))
-            .opacity(isEnabled ? (pressed && !primary ? 0.6 : 1) : 0.4)
+            .background(Capsule().fill(raised ? Notebook.shadow : .clear).offset(x: 2, y: 2))
+            .opacity(pressed && !primary ? 0.6 : 1)
             .contentShape(Capsule())
             .notebookChromeText()
     }
@@ -361,7 +364,7 @@ struct NotebookSection<Content: View, Footer: View>: View {
 
     var body: some View {
         Section {
-            content
+            content.notebookRowEdges()
         } header: {
             if let title { NotebookSectionLabel(title).notebookListHeader() }
         } footer: {
@@ -390,6 +393,15 @@ extension View {
             .listRowInsets(EdgeInsets(top: 0, leading: Notebook.margin,
                                       bottom: 0, trailing: Notebook.margin))
             .background(Notebook.surface)
+    }
+
+    /// Lines rows and their hairlines up with the page margin. Without it a hairline starts at the
+    /// row's first text, so rows with icons and rows without don't match.
+    func notebookRowEdges() -> some View {
+        self
+            .listRowInsets(EdgeInsets(top: 8, leading: Notebook.margin,
+                                      bottom: 8, trailing: Notebook.margin))
+            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 
     /// Styles a `List`, or a screen containing one, as a flat page. Use `List` rather than
